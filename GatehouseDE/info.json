@@ -1,0 +1,14 @@
+{
+  "GUID": "xcara.gatehousede",
+  "Author": "xCara",
+  "Name": "GatehouseDE",
+  "Description": "Gatehouses react faster: adjustable closing distance and reopening delay. / Torhäuser reagieren schneller: Schließ-Abstand und Öffnungs-Verzögerung einstellbar.",
+  "Version": "0.1.0",
+  "SupportedGameVersions": [ "2.8.0.2" ],
+  "Manifest": 1,
+  "NetworkMode": 1,
+  "MinimumScriptExtenderVersion": "2.14.0",
+  "Dependencies": [
+    { "GUID": "APIShared_Serp", "MinimumVersion": "0.27.0" }
+  ]
+}
