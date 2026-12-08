@@ -1,0 +1,13 @@
+{
+  "GUID": "xcara.raidtentspawningfixde",
+  "Author": "xCara",
+  "Name": "Raid Tent Spawning Fix",
+  "Description": "AI lords place their raid siege engines (harrasment_machines: catapult 190, ram 193, fire ballista 358) again. The game's own spot search uses a tile on the keep as reference and then never finds a spot; this mod looks for a free spot near the AI's own castle instead. Rams from raid tents get the raid role so Raid Siege Rams can lead them. KI-Gegner stellen ihre Raubzug-Belagerungsgeraete wieder auf.",
+  "Version": "1.0.0",
+  "SupportedGameVersions": [ "2.8.0.2" ],
+  "Manifest": 1,
+  "MinimumScriptExtenderVersion": "2.14.0",
+  "Dependencies": [
+    { "GUID": "APIShared_Serp", "MinimumVersion": "0.87.0" }
+  ]
+}
