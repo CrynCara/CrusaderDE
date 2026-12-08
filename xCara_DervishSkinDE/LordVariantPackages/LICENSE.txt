@@ -1,0 +1,7 @@
+Images in this folder (c) xCara. All rights reserved.
+You may use them only as part of the mod "Dervish Skin" (xCara_DervishSkinDE). The MIT license of this repository
+does not cover them.
+
+Die Bilder in diesem Ordner (c) xCara. Alle Rechte vorbehalten.
+Sie dürfen nur als Teil des Mods "Dervish Skin" (xCara_DervishSkinDE) genutzt werden. Die MIT-Lizenz dieses
+Repositorys gilt für sie nicht.

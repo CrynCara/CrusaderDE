@@ -1,0 +1,18 @@
+{
+  "GUID": "xcara.schildgeleitde",
+  "Author": "xCara",
+  "Name": "Shield Escort",
+  "Description": "During AI attacks, portable shields move in front of the ranged troops, towards the enemy keep. / Bei KI-Angriffen stellen sich die tragbaren Schilde vor die Fernkämpfer, in Richtung des gegnerischen Bergfrieds.",
+  "Version": "0.1.0",
+  "SupportedGameVersions": [
+    "2.8.0.2"
+  ],
+  "Manifest": 1,
+  "MinimumScriptExtenderVersion": "2.14.0",
+  "Dependencies": [
+    {
+      "GUID": "APIShared_Serp",
+      "MinimumVersion": "0.87.0"
+    }
+  ]
+}
