@@ -1,0 +1,19 @@
+{
+  "GUID": "xcara.lordgraphics",
+  "Author": "xCara",
+  "Name": "Lord Graphics",
+  "Description": "Stronghold buildings, units, ground and wooden palisades for European AI lords, built from your own game files. / Stronghold-Gebäude, -Einheiten, -Boden und Holzpalisaden für europäische KI-Lords, aus den eigenen Spieldateien erzeugt.",
+  "Version": "0.1.0",
+  "SupportedGameVersions": [
+    "2.8.0.2"
+  ],
+  "Manifest": 1,
+  "NetworkMode": 1,
+  "MinimumScriptExtenderVersion": "2.14.0",
+  "Dependencies": [
+    {
+      "GUID": "APIShared_Serp",
+      "MinimumVersion": "0.87.0"
+    }
+  ]
+}

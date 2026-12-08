@@ -11,3 +11,4 @@ Mods for Stronghold Crusader: Definitive Edition. / Mods für Stronghold Crusade
 | [xCara_ShieldEscortDE](xCara_ShieldEscortDE) | AI portable shields escort the archers / Tragbare Schilde der KI begleiten die Schützen |
 | [xCara_NearestRaidTargetDE](xCara_NearestRaidTargetDE) | AI raids attack the nearest building / KI-Raubzüge greifen das nächste Gebäude an |
 | [xCara_DervishSkinDE](xCara_DervishSkinDE) | The Eunuch as a Qalandar dervish / Der Eunuch als Wander-Derwisch |
+| [xCara_LordGraphicsDE](xCara_LordGraphicsDE) | Stronghold look for European AI lords, built from your own game files / Stronghold-Optik für europäische KI-Lords, aus den eigenen Spieldateien erzeugt |

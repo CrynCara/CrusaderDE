@@ -1,0 +1,396 @@
+{
+ "Stronghold_Buildings": {
+  "anim_armourer": {
+   "dash": true,
+   "frames": "0-15"
+  },
+  "anim_baker": {
+   "dash": true,
+   "frames": "0-67"
+  },
+  "anim_blacksmith": {
+   "dash": true,
+   "frames": "0-198"
+  },
+  "anim_boiled_oil": {
+   "dash": true,
+   "frames": "0-137"
+  },
+  "anim_brewer": {
+   "dash": true,
+   "frames": "16-127"
+  },
+  "anim_buildings2": {
+   "dash": false,
+   "frames": "12-134"
+  },
+  "anim_castle": {
+   "dash": false,
+   "frames": "1-4,6-9,11-14,27-35,44-81,83,90,94-121,126-127"
+  },
+  "anim_chopping_block": {
+   "dash": true,
+   "frames": "0-20"
+  },
+  "anim_dancing_bear": {
+   "dash": true,
+   "frames": "0-54"
+  },
+  "anim_dog_cage": {
+   "dash": true,
+   "frames": "0-41"
+  },
+  "anim_drawbridge": {
+   "dash": true,
+   "frames": "0-127"
+  },
+  "anim_ducking_stool": {
+   "dash": true,
+   "frames": "0-9"
+  },
+  "anim_dungeon": {
+   "dash": true,
+   "frames": "0-12"
+  },
+  "anim_farmer": {
+   "dash": true,
+   "frames": "0-78"
+  },
+  "anim_flag_small": {
+   "dash": true,
+   "frames": "0-31"
+  },
+  "anim_flags": {
+   "dash": true,
+   "frames": "0-127"
+  },
+  "anim_fletcher": {
+   "dash": true,
+   "frames": "0-71"
+  },
+  "anim_gallows": {
+   "dash": true,
+   "frames": "0-19"
+  },
+  "anim_gibbet": {
+   "dash": true,
+   "frames": "0-16"
+  },
+  "anim_goods": {
+   "dash": false,
+   "frames": "1-144,153-192"
+  },
+  "anim_heads": {
+   "dash": true,
+   "frames": "0-6"
+  },
+  "anim_healer": {
+   "dash": true,
+   "frames": "0-4,6-41"
+  },
+  "anim_hunter": {
+   "dash": true,
+   "frames": "0-24"
+  },
+  "anim_inn": {
+   "dash": true,
+   "frames": "0-70"
+  },
+  "anim_iron_miner": {
+   "dash": true,
+   "frames": "0-36,38-169"
+  },
+  "anim_killing_pits": {
+   "dash": true,
+   "frames": "0-31"
+  },
+  "anim_market": {
+   "dash": true,
+   "frames": "0-17"
+  },
+  "anim_maypole": {
+   "dash": true,
+   "frames": "0-63"
+  },
+  "anim_pitch_dugout": {
+   "dash": true,
+   "frames": "0-47"
+  },
+  "anim_poleturner": {
+   "dash": true,
+   "frames": "0-126"
+  },
+  "anim_quarry": {
+   "dash": true,
+   "frames": "0-191,193-322"
+  },
+  "anim_rack": {
+   "dash": true,
+   "frames": "0-20"
+  },
+  "anim_shields": {
+   "dash": true,
+   "frames": "0-15"
+  },
+  "anim_stables": {
+   "dash": true,
+   "frames": "0-41"
+  },
+  "anim_stake": {
+   "dash": true,
+   "frames": "0-19"
+  },
+  "anim_stocks": {
+   "dash": true,
+   "frames": "0,2-6"
+  },
+  "anim_tanner": {
+   "dash": true,
+   "frames": "0-75"
+  },
+  "anim_tunnelors_guild": {
+   "dash": false,
+   "frames": "1-6"
+  },
+  "anim_tunnels": {
+   "dash": true,
+   "frames": "0-31"
+  },
+  "anim_windmill": {
+   "dash": true,
+   "frames": "0-74"
+  },
+  "anim_woodcutter": {
+   "dash": true,
+   "frames": "0-24"
+  },
+  "tile_buildings1": {
+   "dash": false,
+   "frames": "1,5,9-21,24-312,317-442"
+  },
+  "tile_buildings2": {
+   "dash": false,
+   "frames": "1-50,136-144,161-169,174-723,740-1105,1114-1149,1151-1175"
+  },
+  "tile_castle": {
+   "dash": false,
+   "frames": "1-811,1072-1321,1326-1328,1331-1432,1533-1569"
+  },
+  "tile_churches": {
+   "dash": false,
+   "frames": "1-286"
+  },
+  "tile_goods": {
+   "dash": false,
+   "frames": "1-1032"
+  },
+  "tile_walls": {
+   "dash": false,
+   "frames": "1-33,48,63"
+  },
+  "tile_workshops": {
+   "dash": false,
+   "frames": "1-2016"
+  }
+ },
+ "Stronghold_Units": {
+  "body_archer": {
+   "dash": true,
+   "frames": "0-582,584-720,769-1751"
+  },
+  "body_armourer": {
+   "dash": true,
+   "frames": "0-783"
+  },
+  "body_baker": {
+   "dash": true,
+   "frames": "0-263,265-276,325-835"
+  },
+  "body_ballista": {
+   "dash": true,
+   "frames": "0-167,336-351"
+  },
+  "body_battering_ram": {
+   "dash": true,
+   "frames": "0-7,16-304"
+  },
+  "body_blacksmith": {
+   "dash": true,
+   "frames": "0-527,576-1112,1114-1263"
+  },
+  "body_boy": {
+   "dash": true,
+   "frames": "0-14,16-51,53-56,58-106,108-118,120-138,140-249,251-266,268-272,274-276,278-314,316-321,323-346,348-350,352-375,377-379,381-382,384-391,393,395-398,400-407,410-412,414-427,429-430,432-459,461-505,507-522,524-525,527-534,536-542,544-572,575-605,607-614,616-618,620-647,649-651,653-655"
+  },
+  "body_brewer": {
+   "dash": true,
+   "frames": "0-783"
+  },
+  "body_catapult": {
+   "dash": true,
+   "frames": "0-224,448-575,704-751"
+  },
+  "body_crossbowman": {
+   "dash": true,
+   "frames": "0-143,232-1308"
+  },
+  "body_drunkard": {
+   "dash": true,
+   "frames": "0-271"
+  },
+  "body_farmer": {
+   "dash": true,
+   "frames": "0-617,619-1775"
+  },
+  "body_fighting_monk": {
+   "dash": true,
+   "frames": "0-991"
+  },
+  "body_fire_eater": {
+   "dash": true,
+   "frames": "0-496"
+  },
+  "body_fireman": {
+   "dash": true,
+   "frames": "0-979"
+  },
+  "body_fletcher": {
+   "dash": true,
+   "frames": "0-911"
+  },
+  "body_girl": {
+   "dash": true,
+   "frames": "0-14,16-89,91-118,120-122,124-126,128-129,131-138,140-211,213-217,219-227,229-261,263-269,272-273,275-278,280-293,295-299,301,303-306,308-318,320-382,384-386,388-389,391-393,395,397,399-411,413,415-421,423-461,463-479,481,483-498,500-507,509,511-514,516-517,519-520,522-527,529-549,551-571,573-584,586-613,616-655"
+  },
+  "body_healer": {
+   "dash": true,
+   "frames": "0-639"
+  },
+  "body_horse_trader": {
+   "dash": true,
+   "frames": "0-127"
+  },
+  "body_hunter": {
+   "dash": true,
+   "frames": "0-703,776-1671"
+  },
+  "body_innkeeper": {
+   "dash": true,
+   "frames": "0-813"
+  },
+  "body_iron_miner": {
+   "dash": true,
+   "frames": "0-639"
+  },
+  "body_jester": {
+   "dash": true,
+   "frames": "0-383,432-943"
+  },
+  "body_juggler": {
+   "dash": true,
+   "frames": "0-579"
+  },
+  "body_ladder_bearer": {
+   "dash": true,
+   "frames": "0-127,144-358"
+  },
+  "body_lady": {
+   "dash": true,
+   "frames": "0-639"
+  },
+  "body_maceman": {
+   "dash": true,
+   "frames": "0-447,520-1527"
+  },
+  "body_mangonel": {
+   "dash": true,
+   "frames": "0-247,480-487"
+  },
+  "body_miller": {
+   "dash": true,
+   "frames": "0-118,120-326,328-394,396-510,512-597,599-628,630-755,757-779"
+  },
+  "body_mother": {
+   "dash": true,
+   "frames": "0-195,197-287"
+  },
+  "body_pikeman": {
+   "dash": true,
+   "frames": "0-253,290-1177"
+  },
+  "body_pitch_worker": {
+   "dash": true,
+   "frames": "0-255,288-551"
+  },
+  "body_poleturner": {
+   "dash": true,
+   "frames": "0-1231"
+  },
+  "body_priest": {
+   "dash": true,
+   "frames": "0-655"
+  },
+  "body_shield": {
+   "dash": true,
+   "frames": "0-136"
+  },
+  "body_siege_engineer": {
+   "dash": true,
+   "frames": "0-111,113-209,211-701,703-926,928-1403"
+  },
+  "body_siege_tower": {
+   "dash": true,
+   "frames": "0-152"
+  },
+  "body_spearman": {
+   "dash": true,
+   "frames": "0-305,307-559,648-743,984-1095,1112-1227,1229-1719"
+  },
+  "body_stonemason": {
+   "dash": true,
+   "frames": "0-255,304-823"
+  },
+  "body_swordsman": {
+   "dash": true,
+   "frames": "0-288,290-292,294-415,448-477,479,481-727,729-1087"
+  },
+  "body_tanner": {
+   "dash": true,
+   "frames": "0-367,440-1111"
+  },
+  "body_trader": {
+   "dash": true,
+   "frames": "0-255"
+  },
+  "body_trebutchet": {
+   "dash": true,
+   "frames": "0-503"
+  },
+  "body_tunnelor": {
+   "dash": true,
+   "frames": "0-415,488-1159"
+  },
+  "body_woodcutter": {
+   "dash": true,
+   "frames": "0-127,256-383,512-639,768-1367"
+  }
+ },
+ "Stronghold_Ground": {
+  "tile_land3": {
+   "dash": false,
+   "frames": "1-147,172-174,239-258,291-315"
+  },
+  "tile_land8": {
+   "dash": false,
+   "frames": "1-512"
+  },
+  "tile_land_and_stones": {
+   "dash": false,
+   "frames": "1-512"
+  },
+  "tile_land_macros": {
+   "dash": false,
+   "frames": "1-572,574-1648"
+  }
+ }
+}
