@@ -3,7 +3,7 @@
   "Author": "xCara",
   "Name": "Nearest Raid Target",
   "Description": "AI raid squads (cavalry and melee) attack the nearest building of the chosen type instead of the first one in the enemy's building list. / KI-Raubtrupps (Reiter und Nahkämpfer) greifen das nächstgelegene Gebäude des gewählten Typs an statt das erste in der Gebäudeliste.",
-  "Version": "0.1.0",
+  "Version": "0.2.0",
   "SupportedGameVersions": [
     "2.8.0.2"
   ],

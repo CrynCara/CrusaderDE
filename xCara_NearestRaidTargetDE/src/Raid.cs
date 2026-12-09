@@ -6,13 +6,13 @@ namespace xCara.NearestRaidTargetDE
 {
     internal static unsafe class Raid
     {
-        internal const long F_ORDER = 0x199C70, F_CHOOSE = 0x2C620;
+        internal const long F_ORDER = 0x199C70, F_CHOOSE = 0x2C620, F_AT_BUILDING = 0x0DECE0, SEARCH = 0x60AD660;
         private const long PB = 0x379ADD0, UNITS = 0x67E8400, BUILDINGS = 0x64CCBB0, GROUPS = 0x7CC6720, AILINEUP = 0x8574C44;
         private const int PS = 0x583C, US = 0x490, BS = 0x32C, GS = 0x688;
         // player block
         private const int P_CHAR = 0x2300, P_TARGET = 0x2BD4, P_LIST = 0x35BC, P_LIST_N = 0x3684, P_RAIDGROUPS = 0x4A08, P_RAIDGROUPS_ID = 0x4DC8;
         // building (from manager + n·0x32C)
-        private const int B_STATE = 0x12C, B_TYPE = 0x12E, B_ID = 0x134, B_X = 0x14A, B_Y = 0x14C, B_SIZE = 0x154, B_LOCK = 0x31A;
+        private const int B_OWNER = 0x132, B_STATE = 0x12C, B_TYPE = 0x12E, B_ID = 0x134, B_X = 0x14A, B_Y = 0x14C, B_SIZE = 0x154, B_LOCK = 0x31A;
         // group
         private const int G_ID = 0x34, G_TARGET = 0x64C, G_TARGET_ID = 0x650;
         // unit
@@ -20,6 +20,9 @@ namespace xCara.NearestRaidTargetDE
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate void OrderFn(IntPtr units, int group, int order, int building, int id, int zero5);
         private static OrderFn _order;
+        // 0x0DECE0(0x60AD660, unit, building, &hitTile): tile next to the building that the unit can reach (regions/gates via 0x0E2610), else 0
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int AtBuildingFn(IntPtr search, int unit, int building, int* hitTile);
+        private static AtBuildingFn _atBuilding;
 
         private static readonly int[,] _seen = new int[9, 6], _seenId = new int[9, 6];
         private static int _lastTick = int.MinValue, _logs, _redirected;
@@ -36,6 +39,7 @@ namespace xCara.NearestRaidTargetDE
             for (int i = 0; i < expected2.Length; i++)
                 if (((byte*)(b + 0x3E4BA))[i] != expected2[i]) { Plugin.Log.LogError("Game version does not match (0x3E4BA) – Nearest Raid Target stays off."); return false; }
             _order = (OrderFn)Marshal.GetDelegateForFunctionPointer(new IntPtr(b + F_ORDER), typeof(OrderFn));
+            _atBuilding = (AtBuildingFn)Marshal.GetDelegateForFunctionPointer(new IntPtr(b + F_AT_BUILDING), typeof(AtBuildingFn));
             Plugin.Log.LogInfo($"Ready (mode {Plugin.Mode.Value}, OnlyFor \"{Plugin.OnlyFor.Value}\").");
             return true;
         }
@@ -103,24 +107,27 @@ namespace xCara.NearestRaidTargetDE
         private static void Redirect(byte* b, int p, int k, int g, int target, int tick)
         {
             // centre of the squad: living units of the owner in group g
-            int n = Math.Min(*(int*)(b + UNITS), 20000), count = 0;
+            int n = Math.Min(*(int*)(b + UNITS), 20000), count = 0, member = 0;
             long sx = 0, sy = 0;
             for (int i = 1; i < n; i++)
             {
                 byte* u = b + UNITS + (long)i * US;
                 if (*(short*)(u + U_TRIBE) != g || *(short*)(u + U_ALIVE) == 0 || *(short*)(u + U_OWNER) != p) continue;
                 sx += *(ushort*)(u + U_X); sy += *(ushort*)(u + U_Y); count++;
+                if (member == 0) member = i;
             }
             if (count == 0) return;
             int mx = (int)(sx / count), my = (int)(sy / count);
 
-            int enemy = *(int*)(Player(b, p) + P_TARGET);
+            int enemy = *(short*)(Building(b, target) + B_OWNER);   // owner of the building the game chose (raid target player)
+            if (enemy < 1 || enemy > 8) enemy = *(int*)(Player(b, p) + P_TARGET);
             if (enemy < 1 || enemy > 8) return;
             byte* es = Player(b, enemy);
             int type = *(short*)(Building(b, target) + B_TYPE);
             bool all = string.Equals(Plugin.Mode.Value, "All", StringComparison.OrdinalIgnoreCase);
-            int best = target;
-            long bestD = Distance(b, target, mx, my), oldD = bestD;
+            // candidates sorted by straight distance, then checked in order whether the squad can reach the building (0x0DECE0)
+            long oldD = Distance(b, target, mx, my);
+            var candidates = new System.Collections.Generic.List<(long D, int Building)> { (oldD, target) };
             int length = Math.Min(*(int*)(es + P_LIST_N), 200);
             for (int j = 0; j < length; j++)
             {
@@ -129,9 +136,17 @@ namespace xCara.NearestRaidTargetDE
                 byte* bb = Building(b, building);
                 if (*(short*)(bb + B_STATE) == 0 || *(short*)(bb + B_LOCK) != 0) continue;   // like 0x3E413: no locked targets
                 if (!all && *(short*)(bb + B_TYPE) != type) continue;
-                long d = Distance(b, building, mx, my);
-                if (d < bestD) { bestD = d; best = building; }
+                candidates.Add((Distance(b, building, mx, my), building));
             }
+            candidates.Sort((x, y) => x.D.CompareTo(y.D));
+            int best = 0, checkedCount = 0; long bestD = 0;
+            foreach (var c in candidates)
+            {
+                if (checkedCount++ >= Plugin.MaxChecks.Value) break;
+                int hit = 0;
+                if (_atBuilding(new IntPtr((long)b + SEARCH), member, c.Building, &hit) > 0) { best = c.Building; bestD = c.D; break; }
+            }
+            if (best == 0) { Write($"Player {p}, squad {k} (group {g}, {count} units at {mx}/{my}): no reachable building among the {checkedCount} nearest – target {target} stays (game)."); return; }
             if (best == target) { Write($"Player {p}, squad {k} (group {g}, {count} units at {mx}/{my}): target {target} (type {type}, distance {Math.Sqrt(oldD):0}) is already the nearest."); return; }
 
             int id = *(int*)(Building(b, best) + B_ID);

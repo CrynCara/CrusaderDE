@@ -24,10 +24,11 @@ namespace xCara.NearestRaidTargetDE
     public class Plugin : BaseUnityPlugin
     {
         internal const string Guid = "xcara.raubzielde";
-        public const string Version = "0.1.0";
+        public const string Version = "0.2.0";
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> Enabled, LogDetails;
         internal static ConfigEntry<string> Mode, OnlyFor;
+        internal static ConfigEntry<int> MaxChecks;
 
         [DllImport("kernel32", CharSet = CharSet.Unicode)] private static extern IntPtr GetModuleHandleW(string name);
 
@@ -39,6 +40,7 @@ namespace xCara.NearestRaidTargetDE
                 "SameType: nearest building of the type the AI chose (the AI keeps its preferences). All: nearest building of any type.");
             OnlyFor = Config.Bind("General", "OnlyFor", "",
                 "Empty = all AI lords. Otherwise custom AI lord names (as in the CustomLords folder), separated by ; – only their raid squads are redirected.");
+            MaxChecks = Config.Bind("General", "MaxChecks", 12, "This many of the nearest buildings are checked for reachability (0x0DECE0); if none is reachable, the game's target stays.");
             LogDetails = Config.Bind("General", "Log", true, "Write redirections to the log (limited).");
             if (!Enabled.Value) { Log.LogInfo("Off (config)."); return; }
 
@@ -51,7 +53,7 @@ namespace xCara.NearestRaidTargetDE
                     {
                         Log.LogInfo($"CrusaderDE.dll found at 0x{b.ToInt64():X}");
                         if (!Raid.Check(b.ToInt64())) return;
-                        Registry.Register("calls", new List<(long, int, int)> { (Raid.F_ORDER, 1, Registry.CallOnly), (Raid.F_CHOOSE, 1, Registry.Observe) });
+                        Registry.Register("calls", new List<(long, int, int)> { (Raid.F_ORDER, 1, Registry.CallOnly), (Raid.F_CHOOSE, 1, Registry.Observe), (Raid.F_AT_BUILDING, 1, Registry.CallOnly) });
                         SimTick.Register(Raid.Tick, b.ToInt64());
                         return;
                     }
