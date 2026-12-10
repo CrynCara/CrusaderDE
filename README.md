@@ -12,3 +12,6 @@ Mods for Stronghold Crusader: Definitive Edition. / Mods für Stronghold Crusade
 | [xCara_NearestRaidTargetDE](xCara_NearestRaidTargetDE) | AI raids attack the nearest building / KI-Raubzüge greifen das nächste Gebäude an |
 | [xCara_DervishSkinDE](xCara_DervishSkinDE) | The Eunuch as a Qalandar dervish / Der Eunuch als Wander-Derwisch |
 | [xCara_LordGraphicsDE](xCara_LordGraphicsDE) | Stronghold look for European AI lords, built from your own game files / Stronghold-Optik für europäische KI-Lords, aus den eigenen Spieldateien erzeugt |
+| [xCara_Core](xCara_Core) | Shared base of the xCara economy mods: building variants, bazaar, own stockpile goods / Gemeinsame Basis der xCara-Wirtschaftsmods: Gebäudevarianten, Basar, eigene Lagerwaren |
+| [xCara_HoneyAndCandles](xCara_HoneyAndCandles) | Beehive, honey, wax, candle maker and church candles / Bienenstock, Honig, Wachs, Kerzenzieher und Kirchenkerzen |
+| [xCara_SheepAndCloth](xCara_SheepAndCloth) | Sheepfold, herds, weaver and woollen goods / Schäferei, Herden, Weber und Wollwaren |

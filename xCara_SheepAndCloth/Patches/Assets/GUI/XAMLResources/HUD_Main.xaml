@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sheep & Cloth: build buttons of the sheepfold (marked hunter's hut, farm page 3) and the weaver (marked tanner, weapons page).
+     Same CommandParameter as the template building: availability, cost tooltip and placement are the template's. xCara Core
+     registers them as buildButtons[420]/[421] in the page's BuildIconLists row, arms the variant mode on press and puts all
+     buttons of the page on one grid. Placeholder sprites: hunter (E001/E002), tanner (I007/I008); the plugin sets its own images.
+     Without the plugin the buttons stay hidden. -->
+<Patch xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:CrusaderDE">
+  <Operation Type="InsertAfter" XPath="//n:Button[@Name='ButtonBuildHopsFarm']">
+    <Content>
+      <Button
+          Name="xCaraBuildSheepfold"
+          Height="58"
+          Margin="400,12,0,0"
+          Visibility="Hidden"
+          IsEnabled="False"
+          local:PropEx.Sprite1="{StaticResource UI-Buildings E001}"
+          local:PropEx.Sprite2="{StaticResource UI-Buildings E002}"
+          Command="{Binding ButtonBuildCommand}"
+          CommandParameter="STRUCT_HUNTERS_HUT"
+          Style="{StaticResource BTN_Building}"
+          MouseEnter="MouseEnterBuildingIconHandler"
+          MouseLeave="MouseLeaveBuildingIconHandler"
+          Tag="Sheepfold" />
+    </Content>
+  </Operation>
+  <Operation Type="InsertAfter" XPath="//n:Button[@Name='ButtonBuildArmourer']">
+    <Content>
+      <Button
+          Name="xCaraBuildWeaver"
+          Height="58"
+          Margin="394,10,0,0"
+          Visibility="Hidden"
+          IsEnabled="False"
+          local:PropEx.Sprite1="{StaticResource UI-Buildings I007}"
+          local:PropEx.Sprite2="{StaticResource UI-Buildings I008}"
+          Command="{Binding ButtonBuildCommand}"
+          CommandParameter="STRUCT_TANNERS_WORKSHOP"
+          Style="{StaticResource BTN_Building}"
+          MouseEnter="MouseEnterBuildingIconHandler"
+          MouseLeave="MouseLeaveBuildingIconHandler"
+          Tag="Weaver" />
+    </Content>
+  </Operation>
+</Patch>

@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- xCara Core: (1) bazaar row in the popularity report (ReportsPopularityPanel, sub mode 72/69), right column below "Events".
+     Starts collapsed; the plugin shows it while the bazaar is active and sets value and face (WGT_Popularity.SetPopHead, created
+     in code: the XAML patcher does not create UserControls) after every GUI check.
+     (2) Six slots for own goods in the resources tab of the market (TradingResourcesPanel), right of pitch: button, count,
+     label. Buttons WITHOUT Command: the plugin attaches a click, opens the normal trade window with wood as anchor and takes it
+     over via APIShared MarketSelections (own buy/sell, never the Vanilla trade of the anchor). The plugin fills one slot per
+     registered good (symbol, label), hides the others and moves the four Vanilla goods left while the row is visible.
+     Without the plugin everything stays collapsed. -->
+<Patch xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:CrusaderDE">
+  <Operation Type="Add" XPath="//n:Grid[@Name='ReportsPopularityPanel']">
+    <Content>
+      <Grid
+          x:Name="xCaraBazaarPopRow"
+          Width="800"
+          Height="170"
+          HorizontalAlignment="Right"
+          VerticalAlignment="Bottom"
+          IsHitTestVisible="False"
+          Visibility="Collapsed">
+        <TextBlock
+            x:Name="xCaraBazaarPopText"
+            Height="22"
+            Margin="410,122,0,0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            FontSize="16"
+            Text="Bazaar" />
+      </Grid>
+    </Content>
+  </Operation>
+  <Operation Type="Add" XPath="//n:Grid[@Name='TradingResourcesPanel']">
+    <Content>
+      <Grid
+          x:Name="xCaraTradeGoods"
+          Width="800"
+          Height="170"
+          HorizontalAlignment="Right"
+          VerticalAlignment="Bottom"
+          Visibility="Collapsed">
+        <Button
+            x:Name="xCaraTradeGood0"
+            Width="50"
+            Margin="318,0,0,52"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            Visibility="Collapsed"
+            local:PropEx.Sprite1="{StaticResource UISprites I005}"
+            local:PropEx.Sprite2="{StaticResource UISprites I006}"
+            Style="{StaticResource BTN_Building}"
+            Tag="xCara good 0" />
+        <TextBlock
+            x:Name="xCaraTradeGood0Count"
+            Width="70"
+            Height="28"
+            Margin="308,0,0,20"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            FontSize="20"
+            IsHitTestVisible="False"
+            TextAlignment="Center"
+            Visibility="Collapsed"
+            Text="0" />
+        <TextBlock
+            x:Name="xCaraTradeGood0Label"
+            Width="70"
+            Height="20"
+            Margin="308,0,0,2"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            FontSize="14"
+            IsHitTestVisible="False"
+            TextAlignment="Center"
+            Visibility="Collapsed"
+            Text="" />
+        <Button
+            x:Name="xCaraTradeGood1"
+            Width="50"
+            Margin="380,0,0,52"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            Visibility="Collapsed"
+            local:PropEx.Sprite1="{StaticResource UISprites I005}"
+            local:PropEx.Sprite2="{StaticResource UISprites I006}"
+            Style="{StaticResource BTN_Building}"
+            Tag="xCara good 1" />
+        <TextBlock
+            x:Name="xCaraTradeGood1Count"
+            Width="70"
+            Height="28"
+            Margin="370,0,0,20"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            FontSize="20"
+            IsHitTestVisible="False"
+            TextAlignment="Center"
+            Visibility="Collapsed"
+            Text="0" />
+        <TextBlock
+            x:Name="xCaraTradeGood1Label"
+            Width="70"
+            Height="20"
+            Margin="370,0,0,2"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            FontSize="14"
+            IsHitTestVisible="False"
+            TextAlignment="Center"
+            Visibility="Collapsed"
+            Text="" />
+        <Button
+            x:Name="xCaraTradeGood2"
+            Width="50"
+            Margin="442,0,0,52"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            Visibility="Collapsed"
+            local:PropEx.Sprite1="{StaticResource UISprites I005}"
+            local:PropEx.Sprite2="{StaticResource UISprites I006}"
+            Style="{StaticResource BTN_Building}"
+            Tag="xCara good 2" />
+        <TextBlock
+            x:Name="xCaraTradeGood2Count"
+            Width="70"
+            Height="28"
+            Margin="432,0,0,20"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            FontSize="20"
+            IsHitTestVisible="False"
+            TextAlignment="Center"
+            Visibility="Collapsed"
+            Text="0" />
+        <TextBlock
+            x:Name="xCaraTradeGood2Label"
+            Width="70"
+            Height="20"
+            Margin="432,0,0,2"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            FontSize="14"
+            IsHitTestVisible="False"
+            TextAlignment="Center"
+            Visibility="Collapsed"
+            Text="" />
+        <Button
+            x:Name="xCaraTradeGood3"
+            Width="50"
+            Margin="504,0,0,52"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            Visibility="Collapsed"
+            local:PropEx.Sprite1="{StaticResource UISprites I005}"
+            local:PropEx.Sprite2="{StaticResource UISprites I006}"
+            Style="{StaticResource BTN_Building}"
+            Tag="xCara good 3" />
+        <TextBlock
+            x:Name="xCaraTradeGood3Count"
+            Width="70"
+            Height="28"
+            Margin="494,0,0,20"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            FontSize="20"
+            IsHitTestVisible="False"
+            TextAlignment="Center"
+            Visibility="Collapsed"
+            Text="0" />
+        <TextBlock
+            x:Name="xCaraTradeGood3Label"
+            Width="70"
+            Height="20"
+            Margin="494,0,0,2"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            FontSize="14"
+            IsHitTestVisible="False"
+            TextAlignment="Center"
+            Visibility="Collapsed"
+            Text="" />
+        <Button
+            x:Name="xCaraTradeGood4"
+            Width="50"
+            Margin="566,0,0,52"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            Visibility="Collapsed"
+            local:PropEx.Sprite1="{StaticResource UISprites I005}"
+            local:PropEx.Sprite2="{StaticResource UISprites I006}"
+            Style="{StaticResource BTN_Building}"
+            Tag="xCara good 4" />
+        <TextBlock
+            x:Name="xCaraTradeGood4Count"
+            Width="70"
+            Height="28"
+            Margin="556,0,0,20"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            FontSize="20"
+            IsHitTestVisible="False"
+            TextAlignment="Center"
+            Visibility="Collapsed"
+            Text="0" />
+        <TextBlock
+            x:Name="xCaraTradeGood4Label"
+            Width="70"
+            Height="20"
+            Margin="556,0,0,2"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            FontSize="14"
+            IsHitTestVisible="False"
+            TextAlignment="Center"
+            Visibility="Collapsed"
+            Text="" />
+        <Button
+            x:Name="xCaraTradeGood5"
+            Width="50"
+            Margin="628,0,0,52"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            Visibility="Collapsed"
+            local:PropEx.Sprite1="{StaticResource UISprites I005}"
+            local:PropEx.Sprite2="{StaticResource UISprites I006}"
+            Style="{StaticResource BTN_Building}"
+            Tag="xCara good 5" />
+        <TextBlock
+            x:Name="xCaraTradeGood5Count"
+            Width="70"
+            Height="28"
+            Margin="618,0,0,20"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            FontSize="20"
+            IsHitTestVisible="False"
+            TextAlignment="Center"
+            Visibility="Collapsed"
+            Text="0" />
+        <TextBlock
+            x:Name="xCaraTradeGood5Label"
+            Width="70"
+            Height="20"
+            Margin="618,0,0,2"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            FontSize="14"
+            IsHitTestVisible="False"
+            TextAlignment="Center"
+            Visibility="Collapsed"
+            Text="" />
+      </Grid>
+    </Content>
+  </Operation>
+</Patch>

@@ -1,0 +1,14 @@
+{
+  "GUID": "xcara.core",
+  "Author": "xCara",
+  "Name": "xCara Core",
+  "Description": "Shared base of the xCara economy mods (Honey & Candles, Sheep & Cloth): building variants with own build buttons, bazaar, own stockpile goods in market and stockpile panel, stack art, AI farm list and AI build mappers, translations (German/English). Does nothing on its own. Single player and editor only. / Gemeinsame Basis der xCara-Wirtschaftsmods (Bienen & Kerzen, Schafe & Tuch). Tut allein nichts. Nur Einzelspieler und Editor.",
+  "Version": "1.0.0",
+  "SupportedGameVersions": [ "2.8.0.2" ],
+  "Manifest": 1,
+  "NetworkMode": 1,
+  "MinimumScriptExtenderVersion": "2.14.0",
+  "Dependencies": [
+    { "GUID": "APIShared_Serp", "MinimumVersion": "0.87.0" }
+  ]
+}

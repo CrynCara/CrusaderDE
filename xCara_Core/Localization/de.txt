@@ -1,0 +1,11 @@
+# xCara Core – deutsche Texte (Schlüssel=Wert, \n = Zeilenumbruch, {0} = Platzhalter)
+bazaar.title=Basar
+bazaar.stock=Vorrat:
+bazaar.reserve={0} erst ab {1} im Lager
+bazaar.line1.fallback=Verteilt Luxuswaren an die Bürger.
+bazaar.line2=Abdeckung {0} %, Beliebtheit +{1} (je Basar {2} Bürger, je Sorte +{3}).
+market.notpossible=Handel nicht möglich
+market.nothing={0}: nichts auf Lager
+market.nogold=Nicht genug Gold
+market.noroom=Kein Platz im Lager
+bazaar.tooltip=Verkauft Kerzen und Wollwaren an dein Volk und hebt so die Beliebtheit.

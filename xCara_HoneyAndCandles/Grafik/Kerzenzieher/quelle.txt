@@ -1,0 +1,2 @@
+Built from game screenshots/tile images or produced with an image generator; contains game pixels, no original game asset files.
+Aus Spiel-Screenshots/Kachelbildern gebaut bzw. mit einem Bildgenerator erzeugt; enthaelt Spielpixel, keine originalen Asset-Dateien.

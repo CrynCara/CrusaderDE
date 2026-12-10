@@ -1,0 +1,10 @@
+# Honey & Candles – English texts (key=value, \n = line break, {0} = placeholder)
+honey.good.wax=Wax
+honey.good.candles=Candles
+honey.hive.title=Beehive
+candles.maker.title=Candle maker
+candles.maker.line1=The candle maker fetches wax from the stockpile and brings candles back.
+candles.maker.line1.nochain=Needs no worker, brews no ale.
+candles.maker.line2=1 wax gives {0} candle(s), in skirmish 1.5 times on average (like hops → ale).
+candles.maker.line2.nochain=Without the candle chain it makes no candles.
+candles.maker.tooltip=Dips candles from wax.

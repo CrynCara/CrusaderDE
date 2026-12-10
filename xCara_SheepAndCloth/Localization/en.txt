@@ -1,0 +1,18 @@
+# Sheep & Cloth – English texts (key=value, \n = line break, {0} = placeholder)
+sheep.good.woollen=Woollen goods
+sheep.fold.title=Sheepfold
+sheep.fold.line1=The shepherd keeps his herd on the pasture around the hut and does not hunt.
+sheep.fold.line2=At most {0} animals; if the shepherd falls, the herd turns wild.
+sheep.weaver.title=Weaver
+sheep.weaver.line1=The weaver shears animals of his own sheepfold herd and weaves woollen goods from the wool.
+sheep.weaver.line2={0} woollen goods per shearing; wool grows back in {1} s.
+sheep.weaver.status.waiting_sheep=Waiting for sheep with wool
+sheep.weaver.status.to_herd=Walking to the herd
+sheep.weaver.status.shearing=Shearing a sheep
+sheep.weaver.status.to_workshop=Carrying the wool to the workshop
+sheep.weaver.status.weaving=Weaving woollen goods
+sheep.weaver.status.to_stock=Carrying the woollen goods to the stockpile
+sheep.weaver.status.returning=Walking back to the workshop
+sheep.weaver.status.no_room=Waiting with woollen goods for stockpile room
+sheep.fold.tooltip=Keeps a flock of sheep on grass. The sheep grow wool for the weaver.
+sheep.weaver.tooltip=Shears the sheep and weaves woollen goods from the wool.

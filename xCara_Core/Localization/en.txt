@@ -1,0 +1,11 @@
+# xCara Core – English texts (key=value, \n = line break, {0} = placeholder)
+bazaar.title=Bazaar
+bazaar.stock=Stock:
+bazaar.reserve={0} only from {1} in the stockpile
+bazaar.line1.fallback=Hands out luxury goods to the citizens.
+bazaar.line2=Coverage {0} %, popularity +{1} ({2} citizens per bazaar, +{3} per good).
+market.notpossible=Trade not possible
+market.nothing={0}: nothing in stock
+market.nogold=Not enough gold
+market.noroom=No room in the stockpile
+bazaar.tooltip=Sells candles and woollen goods to your people and so raises popularity.

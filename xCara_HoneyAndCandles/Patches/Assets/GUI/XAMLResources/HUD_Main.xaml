@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Honey & Candles: adds the beehive build button to the farms build menu (HUD_Main.xaml).
+     Applied by the Script Extender's XAML patcher (Patches/<asset path>).
+     The button starts hidden and disabled; the plugin registers it as buildButtons[411]
+     (ICON_BLD_BEE_HIVE) and in BuildIconLists so Vanilla's SetupNewBuildScreen shows, hides,
+     enables (CanPlaceMapper) and positions it like every other build button.
+     Without the plugin (or with the plugin disabled) the button simply stays hidden.
+     Placeholder sprites: woodcutter's hut (D003/D004); the atlas has no beehive build icon.
+     Size/position: like the vanilla farm buttons only Height is set (width follows the sprite, 151x126 -> ~72 wide).
+     xCara Core puts all buttons of the page on one grid (BuildMenuLayout). Visible part of BuildMenuGrid: x -22..474
+     (clip of the parent grid); 474..496 is under the red key/scroll bar. -->
+<Patch xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:CrusaderDE">
+  <Operation Type="InsertAfter" XPath="//n:Button[@Name='ButtonBuildHopsFarm']">
+    <Content>
+      <Button
+          Name="ButtonBuildBeeHive"
+          Height="60"
+          Margin="394,12,0,0"
+          Visibility="Hidden"
+          IsEnabled="False"
+          local:PropEx.Sprite1="{StaticResource UI-Buildings D003}"
+          local:PropEx.Sprite2="{StaticResource UI-Buildings D004}"
+          Command="{Binding ButtonBuildCommand}"
+          CommandParameter="STRUCT_BEE_HIVE"
+          Style="{StaticResource BTN_Building}"
+          MouseEnter="MouseEnterBuildingIconHandler"
+          MouseLeave="MouseLeaveBuildingIconHandler"
+          Tag="Beehive" />
+    </Content>
+  </Operation>
+  <!-- Honey & Candles (from BienenstockDE 0.6.0): candle maker on the food-processing page (build screen 6), after the Inn.
+       Same CommandParameter as the brewery: availability, cost tooltip and placement are the brewery's. The plugin
+       registers the button as buildButtons[413] (unused by Vanilla) in BuildIconLists row 6, arms the candle mode on
+       press (the following ButtonBuild for the brewery switches it on); xCara Core lays out the page.
+       Placeholder sprites: brewery (J007/J008). Without the plugin the button simply stays hidden. -->
+  <Operation Type="InsertAfter" XPath="//n:Button[@Name='ButtonBuildInn']">
+    <Content>
+      <Button
+          Name="xCaraBuildCandleMaker"
+          Height="58"
+          Margin="300,10,0,0"
+          Visibility="Hidden"
+          IsEnabled="False"
+          local:PropEx.Sprite1="{StaticResource UI-Buildings J007}"
+          local:PropEx.Sprite2="{StaticResource UI-Buildings J008}"
+          Command="{Binding ButtonBuildCommand}"
+          CommandParameter="STRUCT_BREWERS_WORKSHOP"
+          Style="{StaticResource BTN_Building}"
+          MouseEnter="MouseEnterBuildingIconHandler"
+          MouseLeave="MouseLeaveBuildingIconHandler"
+          Tag="Candle maker" />
+    </Content>
+  </Operation>
+</Patch>

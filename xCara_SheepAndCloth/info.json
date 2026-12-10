@@ -1,0 +1,15 @@
+{
+  "GUID": "xcara.sheepandcloth",
+  "Author": "xCara",
+  "Name": "Sheep & Cloth",
+  "Description": "Sheepfold, herds, weaver and woollen goods: the sheepfold (marked hunter's hut) keeps a herd on the pasture, the weaver (marked tanner) shears the animals and weaves woollen goods, a stockpile good for market and bazaar of xCara Core. The AI builds sheepfolds (farm list value 7, AIV mapper 174) and weavers (AIV mapper 188) and sells surplus woollen goods. Needs xCara Core. Single player and editor only. / Schäferei, Herden, Weber und Wollwaren. Braucht xCara Core. Nur Einzelspieler und Editor.",
+  "Version": "1.0.0",
+  "SupportedGameVersions": [ "2.8.0.2" ],
+  "Manifest": 1,
+  "NetworkMode": 1,
+  "MinimumScriptExtenderVersion": "2.14.0",
+  "Dependencies": [
+    { "GUID": "APIShared_Serp", "MinimumVersion": "0.87.0" },
+    { "GUID": "xcara.core", "MinimumVersion": "1.0.0" }
+  ]
+}

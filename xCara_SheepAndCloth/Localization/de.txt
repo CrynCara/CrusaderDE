@@ -1,0 +1,18 @@
+# Sheep & Cloth – deutsche Texte (Schlüssel=Wert, \n = Zeilenumbruch, {0} = Platzhalter)
+sheep.good.woollen=Wollwaren
+sheep.fold.title=Schäferei
+sheep.fold.line1=Der Schäfer hütet seine Herde auf der Weide um die Hütte und jagt nicht.
+sheep.fold.line2=Höchstens {0} Tiere; fällt der Schäfer, wird die Herde wild.
+sheep.weaver.title=Weber
+sheep.weaver.line1=Der Weber schert Tiere der eigenen Schäferei-Herde und webt daraus Wollwaren.
+sheep.weaver.line2=Je Schur {0} Wollwaren; Wolle wächst in {1} s nach.
+sheep.weaver.status.waiting_sheep=Wartet auf Schafe mit Wolle
+sheep.weaver.status.to_herd=Geht zur Herde
+sheep.weaver.status.shearing=Schert ein Schaf
+sheep.weaver.status.to_workshop=Trägt die Wolle in die Werkstatt
+sheep.weaver.status.weaving=Webt Wollwaren
+sheep.weaver.status.to_stock=Bringt die Wollwaren ins Lager
+sheep.weaver.status.returning=Geht zurück in die Werkstatt
+sheep.weaver.status.no_room=Wartet mit Wollwaren auf Lagerplatz
+sheep.fold.tooltip=Hält eine Schafherde auf Gras. Die Schafe tragen Wolle für den Weber.
+sheep.weaver.tooltip=Schert die Schafe und webt aus der Wolle Wollwaren.

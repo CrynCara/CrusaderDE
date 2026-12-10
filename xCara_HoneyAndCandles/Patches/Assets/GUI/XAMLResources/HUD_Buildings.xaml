@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Honey & Candles (from BienenstockDE 0.4.0): fifth "Honey" column in the Granary food report (ReportsFoodPanel, app_sub_mode 75).
+     Applied by the Script Extender's XAML patcher (Patches/<asset path>), together with APIShared's own
+     HUD_Buildings.xaml patch (APIShared does not touch ReportsFoodPanel).
+     Layout continues the native +80 column grid right of the apples column (stop image 443 -> 523, button
+     435 -> 515, count below the button). The column starts collapsed; the plugin shows it only while honey eating
+     is active for the mission and keeps the count and the stop image current after every GUI check.
+     The button deliberately has NO Command: ButtonSetEdibleCommand with parameter 4 would make the native setter
+     0xD57F0 write past the four food flags (0x2280..0x2286) and the managed foodNotEdible[4] throw. The plugin attaches
+     its own Click handler, which sends the authenticated "honey-edible" Chore.
+     Placeholder sprites: ale barrel (UISprites I021/I022); there is no honey sprite in the atlas.
+     Without the plugin the column simply stays collapsed. -->
+<Patch xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:CrusaderDE">
+  <Operation Type="Add" XPath="//n:Grid[@Name='ReportsFoodPanel']">
+    <Content>
+      <Grid
+          x:Name="xCaraHoneyFoodColumn"
+          Width="800"
+          Height="170"
+          HorizontalAlignment="Right"
+          VerticalAlignment="Bottom"
+          Visibility="Collapsed">
+        <Image
+            x:Name="xCaraStopHoneyConsumption"
+            Width="33"
+            Height="41"
+            Margin="523,0,0,106"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            IsHitTestVisible="False"
+            Visibility="Hidden"
+            Source="{StaticResource UISprites H003}" />
+        <Button
+            x:Name="xCaraEatingHoney"
+            Width="50"
+            Margin="515,0,0,64"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            local:PropEx.Sprite1="{StaticResource UISprites I021}"
+            local:PropEx.Sprite2="{StaticResource UISprites I022}"
+            Style="{StaticResource BTN_Building}"
+            Tag="Honig" />
+        <TextBlock
+            x:Name="xCaraHoneyCount"
+            Width="50"
+            Height="28"
+            Margin="515,0,0,42"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            FontSize="22"
+            TextAlignment="Center"
+            IsHitTestVisible="False"
+            Text="0" />
+      </Grid>
+    </Content>
+  </Operation>
+</Patch>

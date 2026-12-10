@@ -1,0 +1,9 @@
+<Project>
+  <!-- Build output outside the source tree. Override on the command line:
+       dotnet build -c Release /p:GameDir="<game folder>" /p:XCaraBuildRoot="<output folder>\" -->
+  <PropertyGroup>
+    <XCaraBuildRoot Condition="'$(XCaraBuildRoot)' == ''">$(MSBuildThisFileDirectory)..\build\</XCaraBuildRoot>
+    <BaseIntermediateOutputPath>$(XCaraBuildRoot)$(MSBuildProjectName)\obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(XCaraBuildRoot)$(MSBuildProjectName)\bin\</BaseOutputPath>
+  </PropertyGroup>
+</Project>

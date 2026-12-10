@@ -1,0 +1,15 @@
+{
+  "GUID": "xcara.honeyandcandles",
+  "Author": "xCara",
+  "Name": "Honey & Candles",
+  "Description": "Beehive, honey, wax, candle maker and candles: the unused beehive becomes buildable on fertile ground, a beekeeper carries honey (fifth food in the granary) and wax (stockpile good); the candle maker turns wax into candles; candles in chapel, church and cathedral lengthen the blessing; candles also go to the bazaar of xCara Core. The AI builds beehives (farm list value 102) and candle makers (AIV mapper 172). Needs xCara Core. Single player and editor only. / Bienenstock, Honig, Wachs, Kerzenzieher und Kerzen für die Kirche. Braucht xCara Core. Nur Einzelspieler und Editor.",
+  "Version": "1.0.0",
+  "SupportedGameVersions": [ "2.8.0.2" ],
+  "Manifest": 1,
+  "NetworkMode": 1,
+  "MinimumScriptExtenderVersion": "2.14.0",
+  "Dependencies": [
+    { "GUID": "APIShared_Serp", "MinimumVersion": "0.87.0" },
+    { "GUID": "xcara.core", "MinimumVersion": "1.0.0" }
+  ]
+}

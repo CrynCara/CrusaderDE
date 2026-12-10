@@ -1,0 +1,10 @@
+# Honey & Candles – deutsche Texte (Schlüssel=Wert, \n = Zeilenumbruch, {0} = Platzhalter)
+honey.good.wax=Wachs
+honey.good.candles=Kerzen
+honey.hive.title=Bienenstock
+candles.maker.title=Kerzenzieher
+candles.maker.line1=Der Kerzenzieher holt Wachs aus dem Lager und bringt Kerzen zurück.
+candles.maker.line1.nochain=Braucht keinen Arbeiter, braut kein Bier.
+candles.maker.line2=1 Wachs ergibt {0} Kerze(n), im Gefecht im Mittel das 1,5-Fache (wie Hopfen → Bier).
+candles.maker.line2.nochain=Ohne Kerzenkette stellt er keine Kerzen her.
+candles.maker.tooltip=Zieht aus Wachs Kerzen.

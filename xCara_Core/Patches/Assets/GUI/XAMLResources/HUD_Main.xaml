@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- xCara Core: bazaar build button on the food-processing page (build screen 6), after the Inn.
+     Same CommandParameter as the Inn: availability, cost tooltip and placement are the inn's. The plugin registers it as
+     buildButtons[414] (unused by Vanilla) in BuildIconLists row 6, arms the bazaar mode on press and puts it on the common
+     grid of the page (BuildMenuLayout). Placeholder sprites: Inn (J009/J010); the plugin sets its own image.
+     Without the plugin (or without a chain that registers a bazaar good) the button stays hidden. -->
+<Patch xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:CrusaderDE">
+  <Operation Type="InsertAfter" XPath="//n:Button[@Name='ButtonBuildInn']">
+    <Content>
+      <Button
+          Name="xCaraBuildBazaar"
+          Height="58"
+          Margin="400,10,0,0"
+          Visibility="Hidden"
+          IsEnabled="False"
+          local:PropEx.Sprite1="{StaticResource UI-Buildings J009}"
+          local:PropEx.Sprite2="{StaticResource UI-Buildings J010}"
+          Command="{Binding ButtonBuildCommand}"
+          CommandParameter="STRUCT_INN"
+          Style="{StaticResource BTN_Building}"
+          MouseEnter="MouseEnterBuildingIconHandler"
+          MouseLeave="MouseLeaveBuildingIconHandler"
+          Tag="Bazaar" />
+    </Content>
+  </Operation>
+</Patch>
