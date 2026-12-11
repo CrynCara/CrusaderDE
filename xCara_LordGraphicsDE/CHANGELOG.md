@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0 (corrected 2026-12-11 / korrigiert 11.12.2026)
+
+- Fixed the wooden keep: its battlement cover sat about 60 px too low, so walls and roof looked doubled. Rebuild the graphics with `convert.bat`. / Holz-Bergfried behoben: Die Zinnen-Abdeckung saß etwa 60 px zu tief, Wände und Dach erschienen doppelt. Grafiken mit `convert.bat` neu erzeugen.
+
 ## 0.1.0
 
 First release. / Erste Veröffentlichung.
