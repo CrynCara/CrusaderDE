@@ -11,6 +11,8 @@ namespace xCara.ResponsiveInputDE
     public static class EarlyTick
     {
         public static volatile bool Enabled = true;
+        /// <summary>Also react to key presses, not only to mouse clicks.</summary>
+        public static volatile bool Keys = true;
         private static AccessTools.FieldRef<Director, int> _queued;
         private static AccessTools.FieldRef<Director, bool> _running;
         private static AccessTools.FieldRef<EditorDirector, int> _left;
@@ -19,6 +21,7 @@ namespace xCara.ResponsiveInputDE
         public static volatile int WaitMs = 6;
         private static AccessTools.FieldRef<Director, bool> _inEngine;
         private static System.Action<Director> _draw;
+        internal static long Steps, Redraws;
         private static int _borrowed; // steps queued early and not yet left out (0 or 1)
 
         internal static void Install(Harmony h)
@@ -40,12 +43,13 @@ namespace xCara.ResponsiveInputDE
             Plugin.EveryFrame();
             if (!Enabled) return;
             int left = _left(__instance);
-            // 1 = pressed and 3 = released wait to be read; 2 = held is no new event
-            if (left != 1 && left != 3 && !_rightDown(__instance) && !_rightUp(__instance)) return;
+            // 1 = pressed and 3 = released wait to be read; 2 = held is no new event. Keys: hotkeys act on the next step as well.
+            if (left != 1 && left != 3 && !_rightDown(__instance) && !_rightUp(__instance) && !(Keys && UnityEngine.Input.anyKeyDown)) return;
             var d = Director.instance;
             if (d == null || !_running(d) || d.Paused || d.MultiplayerGame || _queued(d) > 0) return;
             if (Interlocked.CompareExchange(ref _borrowed, 1, 0) != 0) return;
             Interlocked.Increment(ref _queued(d));
+            Interlocked.Increment(ref Steps);
             DrawNow(d);
         }
 
@@ -62,6 +66,15 @@ namespace xCara.ResponsiveInputDE
                 Thread.Sleep(0);
             }
             _draw(d);
+            Redraws++;
+        }
+
+        /// <summary>Queue one step now (borrowed from the timer) unless one is queued or already borrowed. Any thread.</summary>
+        internal static void QueueStep(Director d)
+        {
+            if (_queued(d) > 0) return;
+            if (Interlocked.CompareExchange(ref _borrowed, 1, 0) != 0) return;
+            Interlocked.Increment(ref _queued(d));
         }
 
         // Timer thread. Returning false leaves out this step.
