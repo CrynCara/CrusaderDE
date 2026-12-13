@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 (2026-12)
+
+- **Fix:** after quitting, the game process stayed alive in the background (window gone, files locked until the process was ended in
+  the task manager). The mouse hook thread of `ClickFromWindows` was never told to stop. It now ends when the game quits. /
+  Behoben: Nach dem Beenden blieb der Spielprozess im Hintergrund stehen; der Maus-Hook-Thread wird jetzt beim Beenden beendet.
+
 ## 0.4.0 (2026-12)
 
 - **Diagnostics** (default off): a short summary in the log every five minutes (early steps, same-frame redraws, early clicks, freed

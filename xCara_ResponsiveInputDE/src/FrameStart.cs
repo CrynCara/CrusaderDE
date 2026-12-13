@@ -184,14 +184,29 @@ namespace xCara.ResponsiveInputDE
             [DllImport("user32", CharSet = CharSet.Unicode)] private static extern int GetClassNameW(IntPtr h, StringBuilder sb, int n);
             private static LLProc _proc; private static IntPtr _hook, _wnd;
 
-            internal static void Start() { new Thread(Run) { IsBackground = true, Name = "ResponsiveInput-Hook", Priority = System.Threading.ThreadPriority.Highest }.Start(); }
+            [DllImport("user32")] private static extern bool UnhookWindowsHookEx(IntPtr h);
+            [DllImport("user32")] private static extern bool PostThreadMessageW(uint tid, uint msg, IntPtr w, IntPtr l);
+            [DllImport("kernel32")] private static extern uint GetCurrentThreadId();
+            private static uint _tid; private static volatile bool _stop;
+
+            // The hook thread sits in GetMessageW, a native call the runtime cannot interrupt. Left there, the game process never ends:
+            // at exit Mono waits for every managed thread, background ones included. So the thread is told to leave its loop when the game quits.
+            internal static void Stop()
+            {
+                _stop = true;
+                if (_hook != IntPtr.Zero) { UnhookWindowsHookEx(_hook); _hook = IntPtr.Zero; }
+                if (_tid != 0) PostThreadMessageW(_tid, 0x0012, IntPtr.Zero, IntPtr.Zero); // WM_QUIT ends GetMessageW with 0
+            }
+
+            internal static void Start() { UnityEngine.Application.quitting += Stop; new Thread(Run) { IsBackground = true, Name = "ResponsiveInput-Hook", Priority = System.Threading.ThreadPriority.Highest }.Start(); }
 
             private static void Run()
             {
+                _tid = GetCurrentThreadId();
                 _proc = Proc;
                 _hook = SetWindowsHookExW(14, _proc, GetModuleHandleW(null), 0);
                 if (_hook == IntPtr.Zero) { Plugin.Log.LogWarning("Mouse hook not available."); return; }
-                while (GetMessageW(out _, IntPtr.Zero, 0, 0) > 0) { }
+                while (!_stop && GetMessageW(out _, IntPtr.Zero, 0, 0) > 0) { }
             }
 
             private static IntPtr Window()

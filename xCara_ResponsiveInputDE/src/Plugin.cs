@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace xCara.ResponsiveInputDE
 {
-    [BepInPlugin(Guid, "Responsive Input", "0.4.0")]
+    [BepInPlugin(Guid, "Responsive Input", "0.4.1")]
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Guid = "xcara.responsiveinputde";
