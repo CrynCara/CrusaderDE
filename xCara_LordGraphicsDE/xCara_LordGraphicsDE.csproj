@@ -7,7 +7,7 @@
     <RootNamespace>xCara.LordGraphicsDE</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <!-- no PDB, so the DLL carries no local paths -->
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>

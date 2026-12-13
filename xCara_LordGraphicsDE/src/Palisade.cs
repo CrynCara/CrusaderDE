@@ -212,11 +212,38 @@ namespace xCara.LordGraphicsDE
             ushort g = tm.GetTileBuildingId(id);
             if (g != 0)
                 return GameBuildingManagerAPI.Instance.GetOwner(g);
-            // Walls have no building. The tile owner number does not reliably match the player ids, so it only says
-            // "belongs to someone"; the nearest building with an owner decides.
+            // Walls have no building; the wall tile carries its owner itself (see WallOwner).
             if (tm.GetTilePlayerOwnerId(id) <= 0)
                 return -1;
             return WallOwner(tm, x, y);
+        }
+
+        // Player with the nearest keep (at most 80 tiles away), 0 = none. With clear: only if it is closer than 0.7 times the
+        // second nearest keep. For wall pieces far from any building, e.g. a wall closing a gap between rocks.
+        private static readonly int[] KeepX = new int[9], KeepY = new int[9];
+        private static float _keepsUntil;
+        private static int NearestKeep(int x, int y, bool clear = false)
+        {
+            if (Time.unscaledTime >= _keepsUntil)
+            {
+                _keepsUntil = Time.unscaledTime + 20f;
+                var players = GamePlayerManagerAPI.Instance;
+                for (int p = 1; p <= 8; p++)
+                {
+                    KeepX[p] = KeepY[p] = 0;
+                    try { var pos = players.GetPlayerKeepPosition(p); KeepX[p] = pos.X; KeepY[p] = pos.Y; } catch { }
+                }
+            }
+            int who = 0; long best = 80 * 80, second = long.MaxValue;
+            for (int p = 1; p <= 8; p++)
+            {
+                if (KeepX[p] <= 0 && KeepY[p] <= 0) continue;
+                long dx = x - KeepX[p], dy = y - KeepY[p], d = dx * dx + dy * dy;
+                if (d < best) { second = best == 80 * 80 ? second : best; best = d; who = p; }
+                else if (d < second) second = d;
+            }
+            if (clear && who > 0 && second != long.MaxValue && best * 2 > second) return 0;
+            return who;
         }
 
         private static int WallOwner(GameTileManagerAPI tm, int x, int y)
@@ -224,9 +251,17 @@ namespace xCara.LordGraphicsDE
             long key = ((long)x << 16) | (ushort)y;
             if (WallOwners.TryGetValue(key, out int cached))
                 return cached;
-            int g = BuildingOwnerAround(tm, x, y, 10, false);
             if (WallOwners.Count > 200000)
                 WallOwners.Clear();
+            // The tile owner number is the player number minus 1 (measured: 1/2, 2/3, 3/4 without exception). This owner
+            // is final. Number 0 is ambiguous (player 1 or nobody): only then the keep territory decides, then the nearest
+            // owned building, then the nearest keep.
+            int tid = tm.GetTileId(x, y);
+            int k = tm.IsValidTileId(tid) ? tm.GetTilePlayerOwnerId(tid) : 0;
+            if (k > 0 && k < 8)
+                return WallOwners[key] = k + 1;
+            int g = NearestKeep(x, y, true);
+            if (g <= 0) g = BuildingOwnerAround(tm, x, y, 10, false);
             if (g > 0)
                 WallOwners[key] = g;   // without a building nearby do not remember it (a tower may be built later)
             return g > 0 ? g : -1;
@@ -272,6 +307,7 @@ namespace xCara.LordGraphicsDE
             var tm = GameTileManagerAPI.Instance;
             int player = OwnerAround(tm, x, y);
             if (player <= 0) player = BuildingOwnerAround(tm, x, y, 10);
+            if (player <= 0) player = NearestKeep(x, y);
             if (player <= 0) return false;
             if (Time.unscaledTime >= _nextForget)
             {
