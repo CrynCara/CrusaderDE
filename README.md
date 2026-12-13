@@ -13,6 +13,7 @@ Mods for Stronghold Crusader: Definitive Edition. / Mods für Stronghold Crusade
 | [xCara_DervishSkinDE](xCara_DervishSkinDE) | The Eunuch as a Qalandar dervish / Der Eunuch als Wander-Derwisch |
 | [xCara_LordGraphicsDE](xCara_LordGraphicsDE) | Stronghold look for European AI lords, built from your own game files / Stronghold-Optik für europäische KI-Lords, aus den eigenen Spieldateien erzeugt |
 | [xCara_ResponsiveInputDE](xCara_ResponsiveInputDE) | Clicks take effect faster / Klicks wirken schneller |
+| [xCara_TrueGameSpeedDE](xCara_TrueGameSpeedDE) | A game speed above 90 really arrives (AI and test games) / Ein Spieltempo über 90 kommt wirklich an (KI- und Testspiele) |
 | [xCara_Core](xCara_Core) | Shared base of the xCara economy mods: building variants, bazaar, own stockpile goods / Gemeinsame Basis der xCara-Wirtschaftsmods: Gebäudevarianten, Basar, eigene Lagerwaren |
 | [xCara_HoneyAndCandles](xCara_HoneyAndCandles) | Beehive, honey, wax, candle maker and church candles / Bienenstock, Honig, Wachs, Kerzenzieher und Kirchenkerzen |
 | [xCara_SheepAndCloth](xCara_SheepAndCloth) | Sheepfold, herds, weaver and woollen goods / Schäferei, Herden, Weber und Wollwaren |
