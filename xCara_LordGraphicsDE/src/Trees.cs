@@ -2,7 +2,7 @@
 // APIShared LordGraphicVariants supports no foliage files and resolves no area for objects, so this is an own registration
 // at the paint site OrgLayer (GameMap.addUpdateOrg). The images are in Crusader numbering under
 // Trees\<group>\atlas.png + atlas_m.png (foliage mask) + atlas.json. In the outer transition (ground steps 1..3) the choice
-// is made per tree, so that palms and broadleaf trees mix. Display only, the game state is not touched.
+// is made per tree, so that palms and broadleaf trees mix. Game image N is sprite N-1 of the group. Display only, the game state is not touched.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -75,7 +75,8 @@ namespace xCara.LordGraphicsDE
         {
             try
             {
-                if (!Images.TryGetValue(Key(paint.File, paint.Image), out Sprite image)) return;
+                // The game counts tree images from 1, the sprites (Tree_Oak-0 .. -147) and so the atlas from 0.
+                if (!Images.TryGetValue(Key(paint.File, paint.Image - 1), out Sprite image)) return;
                 if (!Palisade.GameTile(paint.X, paint.Y, out int x, out int y)) return;
                 int step = Ground.Step(x, y);
                 if (step == 0) return;

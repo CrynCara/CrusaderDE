@@ -168,8 +168,9 @@ Crusader picture in grey. Nearly identical pictures (water, marsh) are left out.
     downloaded again, a changed file is replaced, without a console no question) and the pip question of `convert.bat`
     (answer N: nothing installed).
 - Not tested: walls built by a human player (the human had no walls in the test), the pip installation itself (`Y`).
-- Trees change size now and then (for example picture 15 → 25, one size smaller): the game asks for that picture itself,
-  the vanilla palms shrink the same way; the mod only shows the Stronghold tree of the same size.
+- Trees: the game counts tree pictures from 1 (`Tree_Oak-0` is picture 1). A test build of 0.2.0 looked them up from 0,
+  so every 25th sway frame showed the next smaller size and the tree jumped. Fixed; checked in the game: all 25 sway
+  frames of a size now show the same size (pine 308–312 px, chestnut 340–351 px, birch 222–251 px).
 
 0.1.0 (2026-12-08):
 
@@ -261,8 +262,9 @@ BadKnights diagonalen Mauern ersetzt (grauer Stein); Bergfried mit 0 gegen 41 px
 Soldaten im Holzturm, bei 41 stehen sie auf den Planken); `WholeMap = false` ändert nur das Land um die Gebäude; nur
 arabische Lords: nichts ändert sich; menschlicher Spieler: seine Burg bleibt Crusader-Wüste, keine Ausnahme;
 texconv-Download und die Rückfragen von `convert.bat` geprüft. Nicht geprüft: Mauern eines menschlichen Spielers, die
-pip-Installation selbst. Bäume wechseln ab und zu die Größe (z. B. Bild 15 → 25): Das fordert das Spiel selbst an, die
-Vanilla-Palmen schrumpfen genauso.
+pip-Installation selbst. Bäume: Das Spiel zählt Baumbilder ab 1 (`Tree_Oak-0` ist Bild 1); ein Testbau von 0.2.0 suchte ab 0,
+dadurch zeigte jedes 25. Wiegebild die nächstkleinere Größe und der Baum sprang. Behoben und im Spiel geprüft: alle 25
+Wiegebilder einer Größe zeigen jetzt dieselbe Größe.
 
 **Geprüft (08.12.2026):** Ausgabe des Umwandlers Bild für Bild mit den vom Autor gespielten Paketen verglichen (Zahlen
 im [CHANGELOG.md](CHANGELOG.md)); das Plugin lässt sich gegen APIShared 0.87.0 bauen.
