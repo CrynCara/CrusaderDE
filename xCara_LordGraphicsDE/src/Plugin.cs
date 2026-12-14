@@ -1,6 +1,6 @@
 // Lord Graphics (xCara): own graphics per AI lord through APIShared. APIShared LordGraphicVariants draws the packages
 // under LordVariantPackages; this plugin registers the folder. Own drawing rules exist where that is not enough:
-// the wooden palisade on low walls (Palisade.cs), the land of European AI lords with its soft transition, fertile land,
+// the wooden palisade on low walls and the corner cap fallback (Palisade.cs), units on the wooden keep (Keep.cs), the land of European AI lords with its soft transition, fertile land,
 // side faces, rocks and cliffs (Ground.cs) and their trees (Trees.cs). The Stronghold graphics are built on the user's PC
 // by Converter\convert.bat; no images are shipped.
 using System.IO;
@@ -26,6 +26,9 @@ namespace xCara.LordGraphicsDE
             ConfigEntry<bool> enabled = Config.Bind("General", "Enabled", true, "Use the graphics of this mod.");
             ConfigEntry<bool> palisade = Config.Bind("Castle", "LowWallsAsPalisade", true,
                 "Draw the low walls of European AI lords as a wooden palisade (needs the converted Stronghold buildings).");
+            ConfigEntry<string> ownWalls = Config.Bind("Castle", "OwnWallLords", "",
+                "Further custom lords with their own walls, names separated by commas: no palisade, no raised units on the keep. " +
+                "Lords named in a package with a tile_walls or tile_castle folder (customLords, aiLords) are exempt already.");
             ConfigEntry<bool> wholeMap = Config.Bind("Land", "WholeMap", true,
                 "Split the whole map by the nearest keep: the territories of European AI lords become Stronghold land, with a soft " +
                 "transition at the border. Off: only the area around their buildings.");
@@ -63,8 +66,10 @@ namespace xCara.LordGraphicsDE
                     + Path.Combine(folder, "Converter", "convert.bat") + "\". It needs your own copies of Stronghold: Definitive Edition "
                     + "and Stronghold Crusader: Definitive Edition.");
 
+            Palisade.ReadOwnWalls(packages, ownWalls.Value);
             if (buildings && palisade.Value)
                 Palisade.Register(Path.Combine(packages, "Stronghold_Buildings"));
+            if (buildings) Keep.Register(Config);
             if (ground)
             {
                 Ground.WholeMap = wholeMap.Value;

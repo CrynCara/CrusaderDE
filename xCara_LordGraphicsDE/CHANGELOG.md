@@ -17,13 +17,25 @@ ausführen: Der Boden wird neu aufgebaut.
   Crusader-Felsen ohne Stronghold-Gegenstück werden grau umgefärbt (Einstellung `[Land] SideFaces`).
 - Trees: oak, pine, chestnut, apple, birch and shrubs instead of palms, mixed in the transition (setting `[Land] Trees`). /
   Bäume: Eiche, Kiefer, Kastanie, Apfel, Birke und Sträucher statt Palmen, im Übergang gemischt (Einstellung `[Land] Trees`).
+- Units on the wooden keep stand on its roof instead of inside it: drawn 41 px higher (display only; setting
+  `[Castle] KeepUnitHeight`, 0 = off). / Einheiten auf dem Holz-Bergfried stehen auf dem Dach statt darin: 41 px höher
+  gezeichnet (nur Anzeige; Einstellung `[Castle] KeepUnitHeight`, 0 = aus).
+- Corner caps of diagonal walls that APIShared leaves in Crusader sandstone (for example on high walls) get the Stronghold
+  image. / Eckabdeckungen diagonaler Mauern, die APIShared in Crusader-Sandstein lässt (z. B. an hohen Mauern), bekommen
+  das Stronghold-Bild.
+- Lords with their own wall package keep their walls: a package in `LordVariantPackages` with a `tile_walls` or
+  `tile_castle` folder exempts the lords in its `customLords` and `aiLords` from the palisade, the corner caps and the keep
+  height; more names in `[Castle] OwnWallLords`. So you can give, for example, a custom bishop your own castle package. /
+  Lords mit eigenem Mauerpaket behalten ihre Mauern: Ein Paket in `LordVariantPackages` mit Ordner `tile_walls` oder
+  `tile_castle` nimmt die Lords aus `customLords` und `aiLords` von Palisade, Eckabdeckungen und Bergfried-Höhe aus;
+  weitere Namen in `[Castle] OwnWallLords`. So kann man z. B. einem eigenen Bischof ein eigenes Burgpaket geben.
 - Optional BC7 textures: the converter can write `atlas.dds` next to every atlas (a quarter of the video memory). It
   downloads texconv from Microsoft DirectXTex (MIT) on first use, after asking, and checks its SHA-256. / Optionale
   BC7-Texturen: Der Umwandler kann neben jeden Atlas ein `atlas.dds` legen (ein Viertel des Grafikspeichers). texconv von
   Microsoft DirectXTex (MIT) lädt er beim ersten Mal nach Rückfrage und prüft die SHA-256.
-- Less main memory with PNG packages: their atlases are kept on the graphics card only (taken from the author's version,
-  not measured in this build; with BC7 APIShared keeps no copy anyway). / Weniger Arbeitsspeicher mit PNG-Paketen: Ihre
-  Atlanten liegen nur noch auf der Grafikkarte (aus der Fassung des Autors übernommen, in diesem Build nicht gemessen; mit
+- Less main memory with PNG packages: their atlases are kept on the graphics card only (measured: 168 atlases, 3057 MB;
+  with BC7 APIShared keeps no copy anyway). / Weniger Arbeitsspeicher mit PNG-Paketen: Ihre
+  Atlanten liegen nur noch auf der Grafikkarte (gemessen: 168 Atlanten, 3057 MB; mit
   BC7 hält APIShared ohnehin keine Kopie).
 - Includes 0.1.1 (palisade wall owner). / Enthält 0.1.1 (Besitzer der Palisadenwälle).
 - The old ground package `Stronghold_Ground` is replaced by the folder `Ground`; the converter removes it. / Das alte

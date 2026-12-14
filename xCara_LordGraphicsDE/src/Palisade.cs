@@ -1,7 +1,9 @@
 // Wooden palisade on the low walls of European AI lords. APIShared can only replace one image by one image per package;
 // here the choice also depends on the tile (low wall, crenel next to it). The rule therefore runs as its own paint
 // registration before the lord packages (Order 90 < LordGraphicVariants.PaintOrder 100) and claims the image.
-// Atlas numbers (built by the converter): tile_walls 1064-1104, anim_castle 2000+n / 3000+n (corner pieces).
+// Atlas numbers (built by the converter): tile_walls 1064-1104, anim_castle 2000+n / 3000+n (corner pieces), and the
+// Stronghold corner caps anim_castle 44-83 for the fallback in OnCorner.
+// Lords with their own wall package (see ReadOwnWalls) keep their walls: no palisade, no corner caps, no raised keep units.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -14,12 +16,12 @@ namespace xCara.LordGraphicsDE
 {
     internal static class Palisade
     {
-        private const int Order = 90, Walls = 10, Land = 12, FillPieces = 54;
+        private const int Order = 90, CornerOrder = 110, Walls = 10, Land = 12, FillPieces = 54;
         private static readonly Dictionary<long, Sprite> Images = new Dictionary<long, Sprite>();
         private static readonly Dictionary<int, bool> AllowedPerPlayer = new Dictionary<int, bool>();
         private static readonly Dictionary<long, int> WallOwners = new Dictionary<long, int>();
         private static float _nextForget;
-        private static int _errors;
+        private static int _errors, _corners;
 
         internal static void Register(string package)
         {
@@ -27,6 +29,7 @@ namespace xCara.LordGraphicsDE
             {
                 Load(Path.Combine(package, "tile_walls"), Walls, 1000);
                 Load(Path.Combine(package, "anim_castle"), FillPieces, 2000);
+                Load(Path.Combine(package, "anim_castle"), FillPieces, 44, 83);   // Stronghold corner caps (fallback, see OnCorner)
             }
             catch (Exception e) { Plugin.Log.LogWarning("Palisade off: " + e.Message); return; }
             if (Images.Count == 0) { Plugin.Log.LogWarning("Palisade off: no images under " + package); return; }
@@ -34,13 +37,14 @@ namespace xCara.LordGraphicsDE
             if (!PaintEvents.TryEnableTileGraphicPass(out reason) ||
                 !PaintEvents.TryRegisterTileGraphic(Plugin.Guid, "palisade", OnTile, out reason, Order, new[] { Land }) ||
                 !PaintEvents.TryRegisterChevron(Plugin.Guid, "palisade", OnSide, out reason, Order, new[] { Walls }) ||
-                !PaintEvents.TryRegisterLayer(PaintLayer.WallFillin, Plugin.Guid, "palisade", OnFillPiece, out reason, Order))
+                !PaintEvents.TryRegisterLayer(PaintLayer.WallFillin, Plugin.Guid, "palisade", OnFillPiece, out reason, Order) ||
+                !PaintEvents.TryRegisterLayer(PaintLayer.WallFillin, Plugin.Guid, "corner", OnCorner, out reason, CornerOrder))
                 Plugin.Log.LogWarning("Palisade not (fully) available: " + reason);
             else
                 Plugin.Log.LogInfo($"Palisade registered, {Images.Count} images.");
         }
 
-        private static void Load(string folder, int file, int from)
+        private static void Load(string folder, int file, int from, int to = int.MaxValue)
         {
             string png = Path.Combine(folder, "atlas.png"), json = Path.Combine(folder, "atlas.json");
             if (!File.Exists(png) || !File.Exists(json)) return;
@@ -51,7 +55,7 @@ namespace xCara.LordGraphicsDE
             {
                 string name = m.Groups["n"].Value;
                 int i = name.LastIndexOfAny(new[] { ' ', '-' });
-                if (i < 0 || !int.TryParse(name.Substring(i + 1).TrimEnd('x'), out int nr) || nr < from) continue;
+                if (i < 0 || !int.TryParse(name.Substring(i + 1).TrimEnd('x'), out int nr) || nr < from || nr > to) continue;
                 if (texture == null)
                 {
                     texture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = "palisade_" + file, wrapMode = TextureWrapMode.Clamp };
@@ -126,6 +130,22 @@ namespace xCara.LordGraphicsDE
                 if (!((NextToCrenel(tm, x, y) && Image(FillPieces, 3000 + paint.Image, out Sprite sprite)) ||
                       Image(FillPieces, 2000 + paint.Image, out sprite)) || !paint.TryClaim()) return;
                 paint.Renderer.sprite = sprite;
+            }
+            catch (Exception e) { Error(e); }
+        }
+
+        // Diagonal walls get a corner cap from the game (anim_castle 44-83, WallFillin). APIShared replaces only some of them;
+        // the high variants (for example 63/64 on high walls) stayed yellow Crusader sandstone. This runs after APIShared
+        // (order 110 > LordGraphicVariants.PaintOrder 100): what is still unclaimed gets the Stronghold image.
+        private static void OnCorner(ref LayerPaint paint)
+        {
+            if (paint.IsClaimed || paint.Renderer == null || paint.Image < 44 || paint.Image > 83 || GameMap.instance == null) return;
+            try
+            {
+                if (!GameTile(paint.X, paint.Y, out int x, out int y) || !Allowed(x, y)) return;
+                if (!Image(FillPieces, paint.Image, out Sprite sprite) || !paint.TryClaim()) return;
+                paint.Renderer.sprite = sprite;
+                if (_corners++ < 8) Plugin.Log.LogInfo($"Corner cap {paint.Image} at {x},{y} replaced (APIShared had not claimed it).");
             }
             catch (Exception e) { Error(e); }
         }
@@ -318,10 +338,74 @@ namespace xCara.LordGraphicsDE
             if (AllowedPerPlayer.TryGetValue(player, out bool yes)) return yes;
             if (IsAi(player))
             {
-                int type = GameAIManagerAPI.Instance.GetAICArray()[(int)GamePlayerManagerAPI.Instance.GetAILord(player)].lord_gfx_type;
-                yes = type == 0 || type == 4;
+                var lord = GamePlayerManagerAPI.Instance.GetAILord(player);
+                int type = GameAIManagerAPI.Instance.GetAICArray()[(int)lord].lord_gfx_type;
+                string custom = (GameAIManagerAPI.Instance.GetCustomAILordNameByPlayerId(player) ?? "").Trim();
+                bool own = custom.Length > 0 ? OwnWallLords.Contains(custom) : OwnWallAll || OwnWallAiLords.Contains(lord.ToString());
+                yes = (type == 0 || type == 4) && !own;
             }
             return AllowedPerPlayer[player] = yes;
+        }
+
+        /// <summary>True when the tile's wall owner is a European AI lord without its own wall package.</summary>
+        internal static bool AllowedFor(int x, int y) => Allowed(x, y);
+
+        // Lords with their own wall package keep their walls. A package in LordVariantPackages that has a folder tile_walls or
+        // tile_castle exempts the lords it selects by name: every name in "customLords" (custom lords, compared like APIShared:
+        // ordinal) and every vanilla lord in "aiLords" (players without a custom lord name; "*" = all AI). Example: a package
+        // { "aiLords": ["SK_ABBOT"], "customLords": ["Bishop"] } with Reconquista walls gives those two its own castle look, and
+        // they get no palisade. APIShared draws such a package before the lordGraphicsTypes packages (selection stages
+        // customLords, aiLords, lordGraphicsTypes). Names from the setting [Castle] OwnWallLords are added to the custom lords.
+        private static readonly HashSet<string> OwnWallLords = new HashSet<string>(StringComparer.Ordinal);
+        private static readonly HashSet<string> OwnWallAiLords = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private static bool OwnWallAll;
+        private static readonly string[] WallFolders = { "tile_walls", "tile_castle" };
+
+        // Once at start, before the first paint registration. packages = LordVariantPackages, extra = names separated by commas.
+        internal static void ReadOwnWalls(string packages, string extra)
+        {
+            foreach (string name in (extra ?? "").Split(','))
+                if (name.Trim().Length > 0) OwnWallLords.Add(name.Trim());
+            try
+            {
+                if (Directory.Exists(packages))
+                    foreach (string package in Directory.GetDirectories(packages))
+                    {
+                        string json = Path.Combine(package, "package.json");
+                        if (!File.Exists(json) || !Array.Exists(WallFolders, f => Directory.Exists(Path.Combine(package, f)))) continue;
+                        try
+                        {
+                            string text = File.ReadAllText(json);
+                            foreach (string name in Names(text, "customLords")) OwnWallLords.Add(name);
+                            foreach (string name in Names(text, "aiLords"))
+                                if (name == "*") OwnWallAll = true; else OwnWallAiLords.Add(name);
+                        }
+                        catch (Exception e) { Plugin.Log.LogWarning("Own walls: " + Path.GetFileName(package) + " not readable: " + e.Message); }
+                    }
+            }
+            catch (Exception e) { Plugin.Log.LogWarning("Own walls: packages not readable: " + e.Message); }
+            var all = new List<string>(OwnWallLords);
+            foreach (string lord in OwnWallAiLords) all.Add(lord);
+            if (OwnWallAll) all.Add("all AI lords without a custom name");
+            all.Sort(StringComparer.OrdinalIgnoreCase);
+            if (all.Count > 0) Plugin.Log.LogInfo("Lords with their own walls (no palisade): " + string.Join(", ", all.ToArray()));
+        }
+
+        // Names from a field "field": "a" or "field": ["a", "b"] of a package.json (no JSON parser referenced, hence patterns).
+        internal static List<string> Names(string json, string field)
+        {
+            var names = new List<string>();
+            Match m = Regex.Match(json ?? "", "\"" + field + "\"\\s*:\\s*(?:\\[(?<a>(?:\\s*\"(?:[^\"\\\\]|\\\\.)*\"\\s*,?)*)\\s*\\]|(?<a>\"(?:[^\"\\\\]|\\\\.)*\"))");
+            if (!m.Success) return names;
+            foreach (Match n in Regex.Matches(m.Groups["a"].Value, "\"(?<n>(?:[^\"\\\\]|\\\\.)*)\""))
+            {
+                string name = n.Groups["n"].Value;
+                if (name.IndexOf('\\') >= 0)
+                    try { name = Regex.Unescape(name); } catch (ArgumentException) { }
+                name = name.Trim();
+                if (name.Length > 0) names.Add(name);
+            }
+            return names;
         }
 
         private static bool IsAi(int player)

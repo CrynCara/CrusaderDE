@@ -64,16 +64,35 @@ File `BepInEx\config\xcara.lordgraphics.cfg`:
 |---|---|---|---|
 | `General` | `Enabled` | `true` | Use the graphics of this mod |
 | `Castle` | `LowWallsAsPalisade` | `true` | Low walls of European AI lords as a wooden palisade |
+| `Castle` | `KeepUnitHeight` | `41` | Draw units on the wooden keep this many pixels higher (41 = wall height difference between the Stronghold and the Crusader keep; 0 = off) |
+| `Castle` | `OwnWallLords` | (empty) | More custom lords with their own walls, names separated by commas (see "Own packages" below) |
 | `Land` | `WholeMap` | `true` | Split the whole map by the nearest keep; the territories of European AI lords become Stronghold land. `false`: only the area around their buildings |
 | `Land` | `SideFaces` | `true` | Side faces of raised tiles and cliffs in Stronghold look |
 | `Land` | `Trees` | `true` | Stronghold trees and shrubs on their land |
+
+## Own packages: other castles for single lords
+
+Every folder in `LordVariantPackages` with a `package.json` is registered with APIShared, not only the ones the converter
+builds. You can add your own package (same layout: one folder per graphics group with `atlas.png`, `atlas.json`, optional
+`atlas_m.png` / `atlas.dds`) that selects single lords, for example:
+
+```json
+{ "aiLords": ["SK_ABBOT"], "customLords": ["Bishop"], "ownerRadius": 10, "description": "Own castle for abbot and bishop" }
+```
+
+APIShared draws packages that select by `customLords` or `aiLords` before the Stronghold packages (`lordGraphicsTypes`), so
+these lords get your graphics. If such a package has a `tile_walls` or `tile_castle` folder, the lords it names keep their
+own walls: no palisade, no Stronghold corner caps, no raised units on the keep (they still get the Stronghold land). Lords
+whose wall package is registered by another mod can be named in `[Castle] OwnWallLords`. The start log lists all exempt
+lords. This mod ships no such package; it only provides the function.
 
 ## How it works
 
 | File | Role |
 |---|---|
 | `src/Plugin.cs` | Settings; registers every package folder in `LordVariantPackages` with APIShared `LordGraphicVariants.TryRegisterPackageFolder`; drops the main-memory copy of readable package atlases (`Texture2D.Apply(false, true)`); starts the rules below |
-| `src/Palisade.cs` | Wooden palisade on low walls: own APIShared `PaintEvents` registrations (tile graphic, chevron and `WallFillin` layer, order 90, before the lord packages at 100). Wall owner from the wall tile itself (tile owner number = player − 1); only number 0 falls back to keep territory, nearest building, nearest keep |
+| `src/Palisade.cs` | Wooden palisade on low walls: own APIShared `PaintEvents` registrations (tile graphic, chevron and `WallFillin` layer, order 90, before the lord packages at 100). Wall owner from the wall tile itself (tile owner number = player − 1); only number 0 falls back to keep territory, nearest building, nearest keep. Corner cap fallback: a second `WallFillin` registration at order 110 (after APIShared) gives still unclaimed corner caps `anim_castle` 44–83 the Stronghold image. Lords with their own wall package (read once at start from every `package.json` with a `tile_walls`/`tile_castle` folder: `customLords`, `aiLords`, `"*"`) are excluded |
+| `src/Keep.cs` | Harmony prefix on `GameMap.addUpdateChimp` (parameters `_objectID`, `heightAboveGround`, `nexthi`; height in tiles = px / 32): a unit on a tile of a keep (`STRUCT_KEEP_ONE` … `STRUCT_KEEP_FIVE`, APIShared `UnitAccess`/`BuildingAccess`) whose owner has the Stronghold graphics is drawn `KeepUnitHeight` px higher. The Stronghold keep roof is higher than the Crusader one (wall pieces 224 instead of 183 px); game state and lines of sight are unchanged |
 | `src/Ground.cs` | The land: a step 0–7 per tile, 21 lord variant packages, side faces, rebuild of the view |
 | `src/Trees.cs` | Trees and shrubs: own registration at the `Org` paint layer |
 | `src/Textures.cs` | Loads `atlas.dds` (BC7, Script Extender `TextureExtensions.LoadDds`) when it is not older than `atlas.png`, else the PNG; reads `atlas.json` |
@@ -131,8 +150,14 @@ Crusader picture in grey. Nearly identical pictures (water, marsh) are left out.
   the map rebuild changed 329488 tiles in both, mean pixel difference per screenshot 0.1–5 of 255; the rest is moving units
   and tree sway. Log: 7 of 7 steps, fertile packages (14), 3909 side faces, 8 tree groups with 760 images, 68 textures from
   BC7, no exception.
-- Not tested in 0.2.0: the PNG path without BC7 in game, `WholeMap = false`, the interactive questions of `convert.bat`,
-  a game with a human player, Arabian lords only (no European keep: nothing should change).
+- Second run, converter with `--bc7 no` (302 s), full screenshot test with a custom lord "Bischof" and a local test
+  package `{ "aiLords": ["SK_ABBOT"], "customLords": ["Bischof"] }` with walls (not part of this mod): log "Lords with their
+  own walls: Bischof, SK_ABBOT", palisade 196 images, keep height +41 px active, 68 ground/tree textures from PNG,
+  168 package atlases dropped from main memory (3057 MB). Screenshots: the bishop keeps the package's stone walls, the
+  Sheriff's low walls are palisade. No exception.
+- Not tested in 0.2.0: a corner cap actually replaced by the fallback (none was unclaimed in the scenes), a visual check
+  of units on the wooden keep, `WholeMap = false`, the interactive questions of `convert.bat`, a game with a human player,
+  Arabian lords only (no European keep: nothing should change).
 
 0.1.0 (2026-12-08):
 
@@ -203,14 +228,24 @@ Kakteen), `--legacy-positions` (einige Einheiten- und Animationsbilder wie früh
 nicht nötig). Bevor der Umwandler gelaufen ist, ändert der Mod nichts und sagt das im Log.
 
 **Einstellungen** (`BepInEx\config\xcara.lordgraphics.cfg`): `[General] Enabled`, `[Castle] LowWallsAsPalisade`,
-`[Land] WholeMap` (ganze Karte nach dem nächsten Bergfried aufteilen; aus = nur um die Gebäude), `[Land] SideFaces`
+`[Castle] KeepUnitHeight` (Einheiten auf dem Holz-Bergfried so viele Pixel höher, Standard 41, 0 = aus), `[Castle]
+OwnWallLords` (weitere Custom-Lords mit eigenen Mauern), `[Land] WholeMap` (ganze Karte nach dem nächsten Bergfried aufteilen; aus = nur um die Gebäude), `[Land] SideFaces`
 (Seitenflächen und Klippen), `[Land] Trees` (Bäume und Sträucher). Technik: siehe englischer Teil.
+
+**Eigene Pakete:** Jeder Ordner mit `package.json` in `LordVariantPackages` wird bei APIShared angemeldet. Ein eigenes
+Paket, das einzelne Lords über `customLords` oder `aiLords` wählt (z. B. Abt und ein eigener Bischof mit eigener Burg),
+zeichnet APIShared vor den Stronghold-Paketen. Hat es einen Ordner `tile_walls` oder `tile_castle`, behalten diese Lords
+ihre Mauern: keine Palisade, keine Stronghold-Eckabdeckungen, keine Anhebung auf dem Bergfried. Der Mod liefert kein
+solches Paket mit, nur die Funktion.
 
 **Geprüft 0.2.0 (14.12.2026):** Umwandler vollständig in eine Spielkopie (497 s mit BC7, ohne Warnungen); `Ground` und
 `Trees` Bild für Bild gleich den Dateien, mit denen der Autor spielt (35622 Bilder, 0 Abweichungen); Zuschauer-Gefecht
 auf Hill Valley mit festen Burgen, je 39 Bildschirmfotos mit dieser und der privaten Fassung: gleiches Bild (mittlere
 Abweichung 0,1–5 von 255, nur laufende Figuren und wiegende Bäume), keine Ausnahme. Nicht getestet: PNG ohne BC7 im
 Spiel, `WholeMap = false`, die Rückfragen von `convert.bat`, Spiel mit menschlichem Spieler.
+Zweiter Lauf ohne BC7 (PNG) mit eigenem Bischof und lokalem Testpaket mit Mauern: Bischof behält dessen Steinmauern, der
+Sheriff bekommt die Palisade, Bergfried-Anhebung aktiv, 3057 MB Arbeitsspeicher frei. Nicht geprüft: eine tatsächlich
+ersetzte Eckabdeckung, Sichtprüfung der Einheiten auf dem Holz-Bergfried.
 
 **Geprüft (08.12.2026):** Ausgabe des Umwandlers Bild für Bild mit den vom Autor gespielten Paketen verglichen (Zahlen
 im [CHANGELOG.md](CHANGELOG.md)); das Plugin lässt sich gegen APIShared 0.87.0 bauen.
