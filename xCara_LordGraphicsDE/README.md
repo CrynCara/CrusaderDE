@@ -155,9 +155,21 @@ Crusader picture in grey. Nearly identical pictures (water, marsh) are left out.
   own walls: Bischof, SK_ABBOT", palisade 196 images, keep height +41 px active, 68 ground/tree textures from PNG,
   168 package atlases dropped from main memory (3057 MB). Screenshots: the bishop keeps the package's stone walls, the
   Sheriff's low walls are palisade. No exception.
-- Not tested in 0.2.0: a corner cap actually replaced by the fallback (none was unclaimed in the scenes), a visual check
-  of units on the wooden keep, `WholeMap = false`, the interactive questions of `convert.bat`, a game with a human player,
-  Arabian lords only (no European keep: nothing should change).
+- Third round, same setup, each case its own run:
+  - Corner caps: with the custom lord "BadKnight" (diagonal walls) the fallback replaced 8 caps (image 63); the screenshot
+    shows grey Stronghold stone, no yellow sandstone.
+  - Keep: two runs with `KeepUnitHeight` 41 and 0, camera on the wooden keeps of Richard and the Sheriff. With 0 the lord
+    stands knee-deep in the palisade and the soldiers on the roof are hidden under the planks; with 41 all stand on the planks.
+  - `WholeMap = false`: only 12306 tiles around the buildings change (instead of about 350000); further out desert and palms.
+  - Arabian lords only (Saladin, Caliph, Sultan, Nomad): no rebuild, no tree replaced, everything stays Crusader.
+  - Human player (player 1, three AI lords): no exception; the human's keep and territory stay Crusader desert, the
+    transition runs at the border, the Sheriff keeps his palisade.
+  - Converter: the texconv download (answer "n" = no download, Enter = download with correct SHA-256, a valid file is not
+    downloaded again, a changed file is replaced, without a console no question) and the pip question of `convert.bat`
+    (answer N: nothing installed).
+- Not tested: walls built by a human player (the human had no walls in the test), the pip installation itself (`Y`).
+- Trees change size now and then (for example picture 15 → 25, one size smaller): the game asks for that picture itself,
+  the vanilla palms shrink the same way; the mod only shows the Stronghold tree of the same size.
 
 0.1.0 (2026-12-08):
 
@@ -244,8 +256,13 @@ auf Hill Valley mit festen Burgen, je 39 Bildschirmfotos mit dieser und der priv
 Abweichung 0,1–5 von 255, nur laufende Figuren und wiegende Bäume), keine Ausnahme. Nicht getestet: PNG ohne BC7 im
 Spiel, `WholeMap = false`, die Rückfragen von `convert.bat`, Spiel mit menschlichem Spieler.
 Zweiter Lauf ohne BC7 (PNG) mit eigenem Bischof und lokalem Testpaket mit Mauern: Bischof behält dessen Steinmauern, der
-Sheriff bekommt die Palisade, Bergfried-Anhebung aktiv, 3057 MB Arbeitsspeicher frei. Nicht geprüft: eine tatsächlich
-ersetzte Eckabdeckung, Sichtprüfung der Einheiten auf dem Holz-Bergfried.
+Sheriff bekommt die Palisade, Bergfried-Anhebung aktiv, 3057 MB Arbeitsspeicher frei. Dritte Runde: 8 Eckabdeckungen an
+BadKnights diagonalen Mauern ersetzt (grauer Stein); Bergfried mit 0 gegen 41 px verglichen (bei 0 stecken Lord und
+Soldaten im Holzturm, bei 41 stehen sie auf den Planken); `WholeMap = false` ändert nur das Land um die Gebäude; nur
+arabische Lords: nichts ändert sich; menschlicher Spieler: seine Burg bleibt Crusader-Wüste, keine Ausnahme;
+texconv-Download und die Rückfragen von `convert.bat` geprüft. Nicht geprüft: Mauern eines menschlichen Spielers, die
+pip-Installation selbst. Bäume wechseln ab und zu die Größe (z. B. Bild 15 → 25): Das fordert das Spiel selbst an, die
+Vanilla-Palmen schrumpfen genauso.
 
 **Geprüft (08.12.2026):** Ausgabe des Umwandlers Bild für Bild mit den vom Autor gespielten Paketen verglichen (Zahlen
 im [CHANGELOG.md](CHANGELOG.md)); das Plugin lässt sich gegen APIShared 0.87.0 bauen.
