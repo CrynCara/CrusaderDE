@@ -1,11 +1,11 @@
 """Builds the graphics packages of xCara_LordGraphicsDE from your own game installations.
 
-  python convert.py [--crusader FOLDER] [--stronghold FOLDER] [--output FOLDER] [--only buildings units ground]
-                    [--legacy-positions]
+  python convert.py [--crusader FOLDER] [--stronghold FOLDER] [--output FOLDER] [--only buildings units ground trees]
+                    [--bc7 ask|yes|no] [--texconv FILE] [--cactus FOLDER] [--legacy-positions]
 
-Game folders are found through the Steam libraries if not given. The game files are only read. Everything is written into
-the output folder (the mod's LordVariantPackages folder). The results contain Firefly artwork: for private use only,
-do not redistribute them.
+Game folders are found through the Steam libraries if not given. The game files are only read. The packages are written
+into the output folder (the mod's LordVariantPackages folder), the ground steps and trees into the folders Ground and
+Trees next to it. The results contain Firefly artwork: for private use only, do not redistribute them.
 """
 import argparse
 import json
@@ -23,6 +23,8 @@ import numpy as np  # noqa: E402
 from PIL import Image, ImageCms  # noqa: E402
 
 import palisade_art  # noqa: E402
+import surroundings  # noqa: E402
+import texconv  # noqa: E402
 from gamefiles import Game  # noqa: E402
 
 CRUSADER_APP, STRONGHOLD_APP = "3024040", "2140020"
@@ -31,12 +33,11 @@ ATLAS_WIDTH, ATLAS_LIMIT = 4096, 16384
 PACKAGES = {
     "Stronghold_Buildings": {"lordGraphicsTypes": [0, 4], "description": "Stronghold buildings for European AI lords"},
     "Stronghold_Units": {"lordGraphicsTypes": [0, 4], "description": "Stronghold units for European AI lords"},
-    "Stronghold_Ground": {"lordGraphicsTypes": [0, 4], "ownerRadius": 10,
-                          "description": "Stronghold ground around the buildings of European AI lords"},
 }
-PARTS = {"buildings": "Stronghold_Buildings", "units": "Stronghold_Units",
-         "ground": "Stronghold_Ground"}
-NEEDED_MB = {"buildings": 220, "units": 520, "ground": 20}
+PARTS = {"buildings": "Stronghold_Buildings", "units": "Stronghold_Units", "ground": "Ground", "trees": "Trees"}
+NEEDED_MB = {"buildings": 220, "units": 520, "ground": 200, "trees": 60}
+OLD_GROUND = "Stronghold_Ground"  # the ground package of 0.1.x, replaced by the folder Ground
+CACTUS = os.path.join(HERE, "data", "cactus")
 
 
 def data_file(name):
@@ -169,6 +170,9 @@ def write_atlas(folder, entries):
         frames.append({"name": name, "rect": {"x": px, "y": height - py - image.height, "w": image.width, "h": image.height},
                        "pivot": {"x": pivot[0], "y": pivot[1]}})
     os.makedirs(folder, exist_ok=True)
+    for stale in ("atlas.dds", "atlas_m.dds"):  # APIShared prefers a DDS: never leave an old one next to a new PNG
+        if os.path.isfile(os.path.join(folder, stale)):
+            os.remove(os.path.join(folder, stale))
     atlas.save(os.path.join(folder, "atlas.png"))
     mask_path = os.path.join(folder, "atlas_m.png")
     if mask is not None:
@@ -376,6 +380,24 @@ def build_stronghold(part, sh, sc, output, report):
         f.write("\n")
 
 
+def build_surroundings(part, sh, sc, mod_folder, output, report, cactus):
+    folder = os.path.join(mod_folder, PARTS[part])
+    marker = os.path.join(folder, "complete.json")
+    if os.path.isfile(marker):  # the plugin uses the folder again only when it is complete
+        os.remove(marker)
+    if part == "ground":
+        surroundings.build_ground(sh, sc, mod_folder, report, lambda line: print(line, flush=True))
+        old = os.path.join(output, OLD_GROUND)
+        if os.path.isfile(os.path.join(old, "package.json")):
+            shutil.rmtree(old)
+            print(f"  removed the old package {OLD_GROUND} (replaced by {PARTS[part]})")
+    else:
+        surroundings.build_trees(sh, sc, mod_folder, report, lambda line: print(line, flush=True), cactus)
+    with open(marker, "w", encoding="utf-8") as f:
+        json.dump({"built": time.strftime("%Y-%m-%d %H:%M")}, f)
+        f.write("\n")
+
+
 def inside(path, folder):
     path, folder = os.path.normcase(os.path.realpath(path)), os.path.normcase(os.path.realpath(folder))
     return path == folder or path.startswith(folder + os.sep)
@@ -387,6 +409,12 @@ def main():
     parser.add_argument("--stronghold", help="folder of Stronghold: Definitive Edition")
     parser.add_argument("--output", help="the mod's LordVariantPackages folder")
     parser.add_argument("--only", nargs="+", choices=list(PARTS), help="build only these parts")
+    parser.add_argument("--bc7", choices=["ask", "yes", "no"], default="ask",
+                        help="also write BC7 compressed atlas.dds files (a quarter of the video memory); needs texconv from "
+                             "Microsoft DirectXTex, downloaded on first use")
+    parser.add_argument("--texconv", help="use this texconv.exe instead of downloading it")
+    parser.add_argument("--cactus", help="folder with replacement pictures 0.png .. 16.png for the Crusader cacti "
+                                         "(default: Converter\\data\\cactus, if present)")
     parser.add_argument("--legacy-positions", action="store_true",
                         help="place some animation and unit images like early private builds did (up to 32 px off)")
     args = parser.parse_args()
@@ -408,6 +436,7 @@ def main():
     if stronghold and inside(output, stronghold):
         sys.exit("The output folder must not be inside the Stronghold folder.")
     os.makedirs(output, exist_ok=True)
+    mod_folder = os.path.dirname(output)
     needed, free = sum(NEEDED_MB[p] for p in parts) + 100, shutil.disk_usage(output).free // 2**20
     if free < needed:
         sys.exit(f"Not enough disk space: about {needed} MB needed, {free} MB free.")
@@ -419,8 +448,14 @@ def main():
     sh = Game(data_folder(stronghold), not args.legacy_positions)
     for part in parts:
         print(f"{PARTS[part]} ...", flush=True)
-        build_stronghold(part, sh, sc, output, report)
+        if part in ("ground", "trees"):
+            build_surroundings(part, sh, sc, mod_folder, output, report, args.cactus or CACTUS)
+        else:
+            build_stronghold(part, sh, sc, output, report)
         sc.release()
+        sh.release()
+    built = [os.path.join(mod_folder if p in ("ground", "trees") else output, PARTS[p]) for p in parts]
+    texconv.compress(built, args.bc7, args.texconv, os.path.join(HERE, "tools"))
     print(f"Done in {time.time() - start:.0f} s.")
     if report.missing:
         print("\nWARNING - not everything was found (different game version?):")

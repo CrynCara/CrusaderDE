@@ -374,23 +374,5 @@
    "dash": true,
    "frames": "0-127,256-383,512-639,768-1367"
   }
- },
- "Stronghold_Ground": {
-  "tile_land3": {
-   "dash": false,
-   "frames": "1-147,172-174,239-258,291-315"
-  },
-  "tile_land8": {
-   "dash": false,
-   "frames": "1-512"
-  },
-  "tile_land_and_stones": {
-   "dash": false,
-   "frames": "1-512"
-  },
-  "tile_land_macros": {
-   "dash": false,
-   "frames": "1-572,574-1648"
-  }
  }
 }

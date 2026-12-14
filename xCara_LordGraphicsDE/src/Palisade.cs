@@ -330,7 +330,7 @@ namespace xCara.LordGraphicsDE
         }
 
         // Inverse of GameMap.mapGameTileToTilemapCoord (as in APIShared LordTilemapCoordinates.ToGameTile, MIT).
-        private static bool GameTile(int tileMapX, int tileMapY, out int gameX, out int gameY)
+        internal static bool GameTile(int tileMapX, int tileMapY, out int gameX, out int gameY)
         {
             gameX = gameY = 0;
             int size = GameMap.tilemapSize, turn;

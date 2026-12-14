@@ -7,7 +7,7 @@
     <RootNamespace>xCara.LordGraphicsDE</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
-    <Version>0.1.1</Version>
+    <Version>0.2.0</Version>
     <!-- no PDB, so the DLL carries no local paths -->
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
@@ -32,7 +32,7 @@
   <ItemGroup>
     <None Include="info.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="LordVariantPackages\**\*" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="Converter\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Converter\**\*" Exclude="Converter\tools\**;Converter\**\__pycache__\**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="README.md;CHANGELOG.md" CopyToOutputDirectory="Never" />
   </ItemGroup>
 </Project>

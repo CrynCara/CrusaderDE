@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.2.0 (2026-12)
+
+Run `convert.bat` again after updating: the ground is built in a new way. / Nach dem Update `convert.bat` erneut
+ausführen: Der Boden wird neu aufgebaut.
+
+- Stronghold land: the whole map is split by the nearest keep, the territories of European AI lords become Stronghold land
+  with a soft transition of seven steps at the border (setting `[Land] WholeMap`; off = only around their buildings). /
+  Stronghold-Land: Die ganze Karte wird nach dem nächsten Bergfried aufgeteilt, die Gebiete europäischer KI-Lords werden
+  Stronghold-Land mit weichem Übergang in sieben Stufen an der Grenze (Einstellung `[Land] WholeMap`; aus = nur um ihre Gebäude).
+- Fertile land (oasis grass, thick grass) is strong green with a patchy edge, the rest of the grassland dry hay, so you can
+  see where farms can be built. / Fruchtbarer Boden (Oasengras, dichtes Gras) ist kräftig grün mit fleckigem Rand, das übrige
+  Grasland trockenes Heu: Man sieht, wo Höfe gebaut werden können.
+- Side faces of raised tiles, cliffs and rocks in Stronghold look; Crusader rocks without a Stronghold counterpart are
+  recoloured grey (setting `[Land] SideFaces`). / Seitenflächen erhöhter Kacheln, Klippen und Felsen in Stronghold-Optik;
+  Crusader-Felsen ohne Stronghold-Gegenstück werden grau umgefärbt (Einstellung `[Land] SideFaces`).
+- Trees: oak, pine, chestnut, apple, birch and shrubs instead of palms, mixed in the transition (setting `[Land] Trees`). /
+  Bäume: Eiche, Kiefer, Kastanie, Apfel, Birke und Sträucher statt Palmen, im Übergang gemischt (Einstellung `[Land] Trees`).
+- Optional BC7 textures: the converter can write `atlas.dds` next to every atlas (a quarter of the video memory). It
+  downloads texconv from Microsoft DirectXTex (MIT) on first use, after asking, and checks its SHA-256. / Optionale
+  BC7-Texturen: Der Umwandler kann neben jeden Atlas ein `atlas.dds` legen (ein Viertel des Grafikspeichers). texconv von
+  Microsoft DirectXTex (MIT) lädt er beim ersten Mal nach Rückfrage und prüft die SHA-256.
+- Less main memory with PNG packages: their atlases are kept on the graphics card only (taken from the author's version,
+  not measured in this build; with BC7 APIShared keeps no copy anyway). / Weniger Arbeitsspeicher mit PNG-Paketen: Ihre
+  Atlanten liegen nur noch auf der Grafikkarte (aus der Fassung des Autors übernommen, in diesem Build nicht gemessen; mit
+  BC7 hält APIShared ohnehin keine Kopie).
+- Includes 0.1.1 (palisade wall owner). / Enthält 0.1.1 (Besitzer der Palisadenwälle).
+- The old ground package `Stronghold_Ground` is replaced by the folder `Ground`; the converter removes it. / Das alte
+  Bodenpaket `Stronghold_Ground` ersetzt der Ordner `Ground`; der Umwandler entfernt es.
+
 ## 0.1.1 (2026-12)
 
 - Fixed: a low wall far from any building (for example one closing a gap between rocks) stayed Crusader stone instead of
