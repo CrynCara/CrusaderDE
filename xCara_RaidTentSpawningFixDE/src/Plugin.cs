@@ -29,7 +29,7 @@ namespace xCara.RaidTentSpawningFixDE
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "xcara.raidtentspawningfixde";
-        public const string Version = "1.0.0";
+        public const string Version = "1.0.1";
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> Enabled, MarkRams, LogDetails;
         internal static ConfigEntry<int> Radius, EnemyDistance, BlockTicks;

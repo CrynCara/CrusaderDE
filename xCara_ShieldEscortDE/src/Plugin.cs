@@ -22,7 +22,7 @@ namespace xCara.ShieldEscortDE
     public class Plugin : BaseUnityPlugin
     {
         internal const string Guid = "xcara.schildgeleitde";
-        public const string Version = "0.1.0";
+        public const string Version = "0.1.1";
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> Enabled, LogDetails, RemoveFromGroup;
         internal static ConfigEntry<string> Mode, RangedTypes;

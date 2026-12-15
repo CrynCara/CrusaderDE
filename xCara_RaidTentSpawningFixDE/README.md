@@ -35,7 +35,7 @@ To place the raid tent the AI looks for a free 5×5 cell (0x54CC0 → 0x58BE0). 
 
 ## Requirements, installation, settings
 
-Game 2.8.0.2 (build 24816905), Script Extender 2.14+, APIShared 0.87.0+ (simulation tick, native site registry).
+Game 2.8.0.2 (build 24816905), Script Extender 2.14+, APIShared 0.84.1+ (simulation tick, native site registry).
 Copy `xCara_RaidTentSpawningFixDE` into `BepInEx\plugins`. Settings: `BepInEx\config\xcara.raidtentspawningfixde.cfg`:
 
 - `[RaidTents] Enabled` = true

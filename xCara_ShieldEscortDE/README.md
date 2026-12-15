@@ -17,7 +17,7 @@ The AI must build shields at all (portable shield in its `siege_machines`).
 
 ## Requirements, installation, settings
 
-Game 2.8.0.2 (build 24816905), BepInEx 5, Script Extender 2.14+, APIShared 0.87.0+ (without it the mod has no effect).
+Game 2.8.0.2 (build 24816905), BepInEx 5, Script Extender 2.14+, APIShared 0.84.1+ (without it the mod has no effect).
 Copy `xCara_ShieldEscortDE.dll` and `info.json` to `BepInEx\plugins\xCara_ShieldEscortDE\`.
 
 Settings in `BepInEx\config\xcara.schildgeleitde.cfg`: `[ShieldEscort] Enabled` = true, `LeadTiles` = 3,
@@ -50,7 +50,7 @@ KI-Mod für **Stronghold Crusader: Definitive Edition**: Beim Angriff der KI lau
 Die Schilde werden auf die Schützengruppen verteilt, treten der Gruppe bei und laufen 3 Felder vor sie, in Richtung des
 gegnerischen Bergfrieds. Die Mod ruft nur Spielfunktionen auf und verändert keinen Spielcode.
 
-**Voraussetzungen:** Spielversion 2.8.0.2, BepInEx 5, Script Extender ab 2.14, APIShared ab 0.87.0.
+**Voraussetzungen:** Spielversion 2.8.0.2, BepInEx 5, Script Extender ab 2.14, APIShared ab 0.84.1.
 **Installation:** `xCara_ShieldEscortDE.dll` und `info.json` nach `BepInEx\plugins\xCara_ShieldEscortDE\`.
 **Einstellungen:** `xcara.schildgeleitde.cfg` oder je KI der lordjson-Block `"shield_escort"`.
 

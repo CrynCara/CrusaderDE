@@ -23,7 +23,7 @@ The mod only calls game functions; it patches nothing.
 
 ## Requirements, installation, settings
 
-Game 2.8.0.2 (build 24816905), Script Extender 2.14+, APIShared 0.87.0+ (simulation tick), Raid Tent Spawning Fix.
+Game 2.8.0.2 (build 24816905), Script Extender 2.14+, APIShared 0.84.1+ (simulation tick), Raid Tent Spawning Fix.
 Copy `xCara_RaidSiegeRamsDE` into `BepInEx\plugins`. Settings: `BepInEx\config\xcara.raidsiegeramsde.cfg`:
 `[RaidRams] Enabled` = true, `[General] Log` = true.
 

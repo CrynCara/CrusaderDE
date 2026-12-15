@@ -24,7 +24,7 @@ namespace xCara.NearestRaidTargetDE
     public class Plugin : BaseUnityPlugin
     {
         internal const string Guid = "xcara.raubzielde";
-        public const string Version = "0.2.0";
+        public const string Version = "0.2.1";
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> Enabled, LogDetails;
         internal static ConfigEntry<string> Mode, OnlyFor;

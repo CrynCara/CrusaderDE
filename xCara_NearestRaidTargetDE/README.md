@@ -22,7 +22,7 @@ type in the enemy's list (order of construction). Distance plays no role, so rai
 
 ## Requirements, installation, settings
 
-Game 2.8.0.2 (build 24816905), BepInEx 5, Script Extender 2.14+, APIShared 0.87.0+ (without it the mod has no effect).
+Game 2.8.0.2 (build 24816905), BepInEx 5, Script Extender 2.14+, APIShared 0.84.1+ (without it the mod has no effect).
 Copy `xCara_NearestRaidTargetDE.dll` and `info.json` to `BepInEx\plugins\xCara_NearestRaidTargetDE\`.
 
 Settings in `BepInEx\config\xcara.raubzielde.cfg`, section `[General]`:
@@ -58,7 +58,7 @@ Typs, egal wo es steht. Die Mod lenkt den Trupp auf das nächste **erreichbare**
 Spielfunktion 0x0DECE0; ist keins erreichbar, bleibt das Ziel des Spiels). Sie verändert keinen Spielcode.
 Fernkämpfer- und Sklaventrupps bleiben unverändert.
 
-**Voraussetzungen:** Spielversion 2.8.0.2, BepInEx 5, Script Extender ab 2.14, APIShared ab 0.87.0.
+**Voraussetzungen:** Spielversion 2.8.0.2, BepInEx 5, Script Extender ab 2.14, APIShared ab 0.84.1.
 **Installation:** `xCara_NearestRaidTargetDE.dll` und `info.json` nach `BepInEx\plugins\xCara_NearestRaidTargetDE\`.
 **Einstellungen:** `xcara.raubzielde.cfg` (`Enabled`, `Mode` = SameType/All, `OnlyFor`, `MaxChecks`, `Log`).
 

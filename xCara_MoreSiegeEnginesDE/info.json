@@ -3,7 +3,7 @@
   "Author": "xCara",
   "Name": "More Siege Engines",
   "Description": "AI lords bring more siege engines: engineers are recruited without the per-attack ramp and the siege engine list is built several times. / KI-Gegner bringen mehr Belagerungsgeräte: Ingenieure ohne Anlauf-Grenze, die Geräteliste wird mehrfach abgearbeitet.",
-  "Version": "0.1.0",
+  "Version": "0.1.1",
   "SupportedGameVersions": [
     "2.8.0.2"
   ],
@@ -12,7 +12,7 @@
   "Dependencies": [
     {
       "GUID": "APIShared_Serp",
-      "MinimumVersion": "0.87.0"
+      "MinimumVersion": "0.84.1"
     }
   ]
 }

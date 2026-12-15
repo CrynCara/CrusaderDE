@@ -26,7 +26,7 @@ namespace xCara.MoreSiegeEnginesDE
     public class Plugin : BaseUnityPlugin
     {
         internal const string Guid = "xcara.belagerungde";
-        public const string Version = "0.1.0";
+        public const string Version = "0.1.1";
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> NoRamp, LogDetails;
         internal static ConfigEntry<int> Passes;

@@ -17,7 +17,7 @@ namespace xCara.RaidSiegeRamsDE
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "xcara.raidsiegeramsde";
-        public const string Version = "1.0.0";
+        public const string Version = "1.0.1";
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> Enabled, LogDetails;
         private bool _done;

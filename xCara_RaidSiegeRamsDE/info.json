@@ -3,11 +3,11 @@
   "Author": "xCara",
   "Name": "Raid Siege Rams",
   "Description": "AI raid rams drive to the enemy like raid troops (only along reachable paths, using the game's distance map) and batter one building after the other. Without this the game leaves raid rams standing at their tent. Needs Raid Tent Spawning Fix. KI-Raubzug-Rammen fahren wie Raubzug-Truppen zum Gegner und reissen Gebaeude ein.",
-  "Version": "1.0.0",
+  "Version": "1.0.1",
   "SupportedGameVersions": [ "2.8.0.2" ],
   "Manifest": 1,
   "MinimumScriptExtenderVersion": "2.14.0",
   "Dependencies": [
-    { "GUID": "APIShared_Serp", "MinimumVersion": "0.87.0" }
+    { "GUID": "APIShared_Serp", "MinimumVersion": "0.84.1" }
   ]
 }

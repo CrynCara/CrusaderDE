@@ -16,7 +16,7 @@ ram 4, portable shield 1, fire ballista 2.
 
 ## Requirements, installation, settings
 
-Game 2.8.0.2 (build 24816905), BepInEx 5, Script Extender 2.14+, APIShared 0.87.0+ (without it the mod has no effect).
+Game 2.8.0.2 (build 24816905), BepInEx 5, Script Extender 2.14+, APIShared 0.84.1+ (without it the mod has no effect).
 Copy `xCara_MoreSiegeEnginesDE.dll` and `info.json` to `BepInEx\plugins\xCara_MoreSiegeEnginesDE\`.
 
 Settings in `BepInEx\config\xcara.belagerungde.cfg`: `[Siege] NoEngineerRamp` = true, `Passes` = 3 (1 to 8),
@@ -55,7 +55,7 @@ KI-Mod für **Stronghold Crusader: Definitive Edition**: KI-Gegner bringen **meh
 - **Mehrere Durchläufe.** Das Spiel baut jeden der 8 Plätze von `siege_machines` einmal je Angriff. Die Mod wiederholt das
   bis zu 3-mal, solange Ingenieure übrig sind.
 
-**Voraussetzungen:** Spielversion 2.8.0.2, BepInEx 5, Script Extender ab 2.14, APIShared ab 0.87.0 (ohne wirkungslos).
+**Voraussetzungen:** Spielversion 2.8.0.2, BepInEx 5, Script Extender ab 2.14, APIShared ab 0.84.1 (ohne wirkungslos).
 **Installation:** `xCara_MoreSiegeEnginesDE.dll` und `info.json` nach `BepInEx\plugins\xCara_MoreSiegeEnginesDE\`.
 **Einstellungen:** `xcara.belagerungde.cfg` (`[Siege] NoEngineerRamp`, `Passes`) oder je KI der lordjson-Block
 `"siege_engines"`.
