@@ -31,8 +31,10 @@ CRUSADER_APP, STRONGHOLD_APP = "3024040", "2140020"
 MOD_DLL = "xCara_LordGraphicsDE.dll"
 ATLAS_WIDTH, ATLAS_LIMIT = 4096, 16384
 PACKAGES = {
-    "Stronghold_Buildings": {"lordGraphicsTypes": [0, 4], "description": "Stronghold buildings for European AI lords"},
-    "Stronghold_Units": {"lordGraphicsTypes": [0, 4], "description": "Stronghold units for European AI lords"},
+    "Stronghold_Buildings": {"lordGraphicsTypes": [0, 4], "cultures": ["European"], "includeHumans": True,
+                             "description": "Stronghold buildings for European lords"},
+    "Stronghold_Units": {"lordGraphicsTypes": [0, 4], "cultures": ["European"], "includeHumans": True,
+                         "description": "Stronghold units for European lords"},
 }
 PARTS = {"buildings": "Stronghold_Buildings", "units": "Stronghold_Units", "ground": "Ground", "trees": "Trees"}
 NEEDED_MB = {"buildings": 220, "units": 520, "ground": 200, "trees": 60}

@@ -1,9 +1,10 @@
-// Stronghold land for European AI lords with a soft transition to the desert.
+// Stronghold land for European lords (AI and human players, see Culture.cs) with a soft transition to the desert.
 // One step per tile: 0 = desert (vanilla), 1..6 = blend tiles, 7 = full Stronghold land. Every step is its own APIShared
 // lord variant package; its owner resolver returns the player only on tiles of that step. Fertile tiles and their edge
 // have their own packages per step (F = strong green, M = half green, half hay); the rest of the grassland is dry hay.
-// Whole map (default): every tile belongs to the nearest keep, the territories of European AI lords become Stronghold land
-// with the border halfway between the keeps. Otherwise only the area around their buildings.
+// Whole map (default): every tile belongs to the nearest keep, the territories of European lords become Stronghold land
+// with the border halfway between the keeps. This is computed once per game from the places of the lords; later buildings and
+// defeated players change nothing. Otherwise only the area around their buildings, which follows new buildings.
 // APIShared does not redraw tiles that are already drawn: when the map changes noticeably the view is rebuilt once
 // (GameMap.setMapRotation with the same direction and force). Display only, the game state is not touched.
 using System;
@@ -21,7 +22,6 @@ namespace xCara.LordGraphicsDE
         private const int Width = 800, Steps = 7, Reach = 27, ThresholdTiles = 250;
         private const float FullUpTo = 7f, StepWidth = 2.1f;        // grass up to ~7 tiles from a building, desert from ~22
         private const float CheckEvery = 3f, MinimumGap = 60f;
-        private static readonly int[] European = { 0, 4 };         // lord_gfx_type: European male / female
         // group -> GM file; picture number in the atlas = picture slot
         private static readonly Dictionary<string, int> Gm = new Dictionary<string, int>
             { { "tile_land8", 2 }, { "tile_land3", 12 }, { "tile_land_macros", 55 }, { "tile_land_and_stones", 60 },
@@ -43,7 +43,11 @@ namespace xCara.LordGraphicsDE
         private static bool _sidesOn;
 
         internal static bool WholeMap = true;
-        private const float BorderWidth = 3f, SandAroundOthers = 4f;
+        private const float BorderWidth = 3f, Grace = 12f;         // Grace: seconds in which a missing keep or lord is waited for / added
+        private static int _session;                                // last Culture.Session seen
+        private static bool _done;
+        private static int _keeps;
+        private static float _graceUntil, _waitUntil;
         private static readonly int[] _keepX = new int[9], _keepY = new int[9];
         private static readonly bool[] _hasKeep = new bool[9], _keepEuropean = new bool[9];
 
@@ -61,7 +65,7 @@ namespace xCara.LordGraphicsDE
 
         internal static void Register(string folder, bool sides)
         {
-            var selector = new LordVariantSelector(lordGraphicsTypes: European);
+            var selector = new LordVariantSelector(lordGraphicsTypes: Culture.Types, cultures: new[] { LordCulture.European }, includeHumans: true);
             int ok = 0, okFertile = 0;
             Dictionary<(int, int), Sprite> hard = null;
             for (int step = Steps; step >= 1; step--)
@@ -160,28 +164,52 @@ namespace xCara.LordGraphicsDE
             {
                 if (GameMap.instance == null || Time.unscaledTime < _next) return;
                 _next = Time.unscaledTime + CheckEvery;
-                int state = BuildingState();
+                if (_session != Culture.Session) { _session = Culture.Session; _done = false; _keeps = 0; _waitUntil = 0f; _state = 0; _earliest = 0f; }
+                if (_done && Culture.EventsOn) return;
+                int state = Culture.EventsOn && !Culture.InGame ? 0 : BuildingState();
                 if (state == 0)
                 {
-                    if (!_empty) { _map = new byte[Width * Width]; _empty = true; }
+                    _done = false; _keeps = 0; _waitUntil = 0f;
+                    if (!Culture.EventsOn) Culture.Forget();
+                    if (!_empty) { _map = new byte[Width * Width]; _empty = true; Minimap.Clear(); }
                     _earliest = 0f;
                     _state = 0;
                     return;
                 }
+                int keeps = 0;
+                bool localMissing = false;
+                if (_keeps == 0 || WholeMap && !_done) keeps = Keeps(out localMissing);
+                // The lord of a human player appears a little after the AI castles: wait for him, so the land is computed only once.
+                if (_keeps == 0 && localMissing)
+                {
+                    if (_waitUntil == 0f) _waitUntil = Time.unscaledTime + Grace;
+                    if (Time.unscaledTime < _waitUntil) { _next = Time.unscaledTime + .5f; return; }
+                }
+                if (WholeMap)
+                {
+                    if (_done) return;
+                    if (_keeps > 0 && Time.unscaledTime > _graceUntil && !localMissing) { _done = true; return; }
+                    if (keeps <= _keeps) return;
+                    if (_keeps == 0) _graceUntil = Time.unscaledTime + Grace;
+                    _keeps = keeps;
+                }
                 // The map costs some milliseconds: compute only when buildings changed and a rebuild is allowed.
-                if (state == _state || Time.unscaledTime < _earliest) return;
+                else if (state == _state || Time.unscaledTime < _earliest) return;
+                else if (_keeps == 0) _keeps = Math.Max(1, keeps);
                 _state = state;
                 var clock = System.Diagnostics.Stopwatch.StartNew();
                 var next = Compute();
                 int changed = 0;
                 for (int k = 0; k < next.Length; k++) if (next[k] != _map[k]) changed++;
                 double ms = clock.Elapsed.TotalMilliseconds;
-                if (changed < ThresholdTiles) { _earliest = Time.unscaledTime + 10f; return; }
+                if (changed < (WholeMap ? 1 : ThresholdTiles)) { _earliest = Time.unscaledTime + 10f; return; }
                 _map = next;
                 var swap = _fertile; _fertile = _fertileNext; _fertileNext = swap;
                 _empty = false;
+                Minimap.Apply(_map, _fertile, Width);
                 if (_sidesOn) ForgetSides();
                 GameMap.instance.setMapRotation(GameMap.instance.CurrentRotation(), -1, -1, true);
+                Culture.ViewRebuilt();
                 _earliest = Time.unscaledTime + MinimumGap;
                 Plugin.Log.LogInfo($"Ground: view rebuilt ({changed} tiles changed, map {ms:F1} ms).");
             }
@@ -189,6 +217,29 @@ namespace xCara.LordGraphicsDE
             {
                 if (_errors++ < 5) Plugin.Log.LogWarning("Ground: " + e.Message);
             }
+        }
+
+        // Number of players with buildings, a keep and a known lord. localMissing: the player on this PC has buildings, but no keep or no
+        // lord yet (keep placed by hand).
+        private static int Keeps(out bool localMissing)
+        {
+            var bm = GameBuildingManagerAPI.Instance;
+            var players = GamePlayerManagerAPI.Instance;
+            int mask = 0, n = 0, local = players.GetLocalPlayerId();
+            localMissing = false;
+            foreach (int id in bm.GetAllAliveBuildings())
+            {
+                int p = bm.GetOwner(id);
+                if (p > 0 && p <= 8) mask |= 1 << p;
+            }
+            for (int p = 1; p <= 8; p++)
+            {
+                if ((mask & 1 << p) == 0) continue;
+                var pos = players.GetPlayerKeepPosition(p);
+                if ((pos.X > 0 || pos.Y > 0) && Culture.IsSettled(p)) n++;
+                else if (p == local) localMissing = true;
+            }
+            return n;
         }
 
         // Checksum over all buildings; 0 = none (menu).
@@ -207,11 +258,10 @@ namespace xCara.LordGraphicsDE
             return n == 0 ? 0 : h == 0 ? 1 : h;
         }
 
-        // Step per tile from the distance to the nearest building of a European AI lord, plus the territories (WholeMap).
+        // Step per tile from the distance to the nearest building of a European lord, or from the territories (WholeMap).
         private static byte[] Compute()
         {
             var bm = GameBuildingManagerAPI.Instance;
-            var players = GamePlayerManagerAPI.Instance;
             int n = Width * Width;
             if (_european == null) { _european = new float[n]; _others = new float[n]; _owner = new byte[n]; }
             for (int k = 0; k < n; k++) { _european[k] = _others[k] = float.MaxValue; _owner[k] = 0; }
@@ -220,12 +270,12 @@ namespace xCara.LordGraphicsDE
             {
                 int player = bm.GetOwner(id);
                 if (player <= 0 || player > 8) continue;
-                bool eu = players.IsAIPlayer(player) && Array.IndexOf(European, GameAIManagerAPI.Instance.GetAICArray()[(int)players.GetAILord(player)].lord_gfx_type) >= 0;
+                bool eu = Culture.IsEuropean(player) == true;
                 var a = bm.GetBeginPosition(id);
                 var b = bm.GetEndPosition(id);
                 int x0 = Math.Min(a.X, b.X), x1 = Math.Max(a.X, b.X), y0 = Math.Min(a.Y, b.Y), y1 = Math.Max(a.Y, b.Y);
                 _hasKeep[player] = true; _keepEuropean[player] = eu;
-                if (x1 - x0 > 40 || y1 - y0 > 40) continue;
+                if (WholeMap || x1 - x0 > 40 || y1 - y0 > 40) continue;   // whole map: only the keeps count
                 var target = eu ? _european : _others;
                 for (int y = Math.Max(0, y0 - Reach); y <= Math.Min(Width - 1, y1 + Reach); y++)
                 {
@@ -290,7 +340,7 @@ namespace xCara.LordGraphicsDE
         }
 
         // The whole map split by the nearest keep. Only players with buildings count; without a European keep everything stays
-        // desert, without any other keep the whole map turns. Around buildings of the others the sand stays.
+        // desert, without any other keep the whole map turns.
         private static void Territories(byte[] map)
         {
             var players = GamePlayerManagerAPI.Instance;
@@ -299,7 +349,7 @@ namespace xCara.LordGraphicsDE
             {
                 if (!_hasKeep[p]) continue;
                 var pos = players.GetPlayerKeepPosition(p);
-                if (pos.X <= 0 && pos.Y <= 0) { _hasKeep[p] = false; continue; }
+                if (pos.X <= 0 && pos.Y <= 0 || Culture.IsEuropean(p) == null) { _hasKeep[p] = false; continue; }
                 _keepX[p] = pos.X; _keepY[p] = pos.Y;
                 if (_keepEuropean[p]) eu++; else others++;
             }
@@ -319,8 +369,6 @@ namespace xCara.LordGraphicsDE
                     int k = y * Width + x;
                     float inside = others == 0 ? 1000f : ((float)Math.Sqrt(dA) - (float)Math.Sqrt(dE)) * .5f;   // tiles to the border
                     int step = (int)Math.Floor(4f + (inside + _wave[k]) / BorderWidth);
-                    if (_others[k] != float.MaxValue)
-                        step = Math.Min(step, (int)Math.Floor(((float)Math.Sqrt(_others[k]) - SandAroundOthers + _wave[k] * .5f) / StepWidth));
                     if (step > Steps) step = Steps;
                     if (step > 0) map[k] = (byte)(step << 4 | who);
                 }

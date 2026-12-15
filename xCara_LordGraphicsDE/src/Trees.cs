@@ -1,4 +1,4 @@
-// Stronghold trees and shrubs on the land of European AI lords (oak, pine, birch instead of palms).
+// Stronghold trees and shrubs on the land of European lords (oak, pine, birch instead of palms).
 // APIShared LordGraphicVariants supports no foliage files and resolves no area for objects, so this is an own registration
 // at the paint site OrgLayer (GameMap.addUpdateOrg). The images are in Crusader numbering under
 // Trees\<group>\atlas.png + atlas_m.png (foliage mask) + atlas.json. In the outer transition (ground steps 1..3) the choice

@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Lord Graphics (xCara): graphics per AI lord through APIShared LordGraphicVariants.
+  <!-- Lord Graphics (xCara): graphics per lord through APIShared LordGraphicVariants.
        Build: dotnet build -c Release -p:GameDir="<game folder>" -->
   <PropertyGroup>
     <TargetFramework>net481</TargetFramework>
@@ -8,7 +8,7 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <!-- no PDB, so the DLL carries no local paths -->
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>

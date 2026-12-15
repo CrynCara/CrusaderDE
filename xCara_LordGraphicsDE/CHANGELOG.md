@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0 (2026-12)
+
+No need to run `convert.bat` again when updating from 0.2.0. / Beim Update von 0.2.0 muss `convert.bat` nicht erneut laufen.
+
+- Your own lord counts too: with a European lord (Crusader male or female, Scribe, Bessy) your castle, units, walls and land
+  get the Stronghold look; with an Arabic or Bedouin lord they stay Crusader. The plugin adds the rule to the two packages built
+  by 0.2.0 at the first start. / Auch dein eigener Lord zählt: Mit einem europäischen Lord (Kreuzritter männlich oder weiblich,
+  Schreiber, Bessy) bekommen deine Burg, Einheiten, Mauern und dein Land die Stronghold-Optik; mit einem arabischen oder
+  beduinischen Lord bleiben sie Crusader. Das Plugin ergänzt die Regel beim ersten Start in den beiden Paketen von 0.2.0.
+- Minimap: the land of European lords shows in the colours of the Stronghold ground (setting `[Land] Minimap`). / Minikarte:
+  Das Land europäischer Lords erscheint in den Farben des Stronghold-Bodens (Einstellung `[Land] Minimap`).
+- The land is computed once per game, only from the places of the lords. Buildings near the border and defeated players no
+  longer change it, and there is no sand around buildings of other lords any more. `WholeMap = false` still follows new
+  buildings. / Das Land wird einmal je Spiel berechnet, nur nach den Plätzen der Lords. Gebäude nahe der Grenze und besiegte
+  Spieler ändern es nicht mehr, und um Gebäude anderer Lords bleibt kein Sand mehr. `WholeMap = false` folgt weiterhin neuen
+  Gebäuden.
+
 ## 0.2.0 (2026-12)
 
 Run `convert.bat` again after updating: the ground is built in a new way. / Nach dem Update `convert.bat` erneut
