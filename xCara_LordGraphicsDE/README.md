@@ -2,13 +2,16 @@
 
 *Deutsch weiter unten.*
 
-Graphics mod for **Stronghold Crusader: Definitive Edition**: AI lords look different depending on where they come from.
+Graphics mod for **Stronghold Crusader: Definitive Edition**: lords, AI and your own, look different depending on where they come from.
 Only graphics change; stats, behaviour, sounds and icons stay as they are.
 
 | Who | What | Source |
 |---|---|---|
-| European AI lords (lord graphics type 0, 4) | **Stronghold** buildings and units; low walls as a **wooden palisade** | built on your PC by the converter |
-| Their land (since 0.2.0) | **Stronghold land** in their territory: green fertile land, dry hay grassland, grey rocks and cliffs, Stronghold side faces, oak, pine, birch and shrubs instead of palms; a soft transition to the desert at the border | built on your PC by the converter |
+| European lords: AI lords with lord graphics type 0 or 4 and, since 0.3.0, human players with a European lord | **Stronghold** buildings and units; low walls as a **wooden palisade** | built on your PC by the converter |
+| Their land (since 0.2.0), also on the minimap (since 0.3.0) | **Stronghold land** in their territory: green fertile land, dry hay grassland, grey rocks and cliffs, Stronghold side faces, oak, pine, birch and shrubs instead of palms; a soft transition to the desert at the border | built on your PC by the converter |
+
+Your own lord is the one chosen in the game options: Crusader (male, female), Scribe and Bessy count as European; Arabic and
+Bedouin lords (male, female) keep the Crusader look.
 
 **This download contains no artwork of Firefly Studios.** The Stronghold graphics are created from your own copies of
 **Stronghold: Definitive Edition** and **Stronghold Crusader: Definitive Edition**. Without Stronghold DE the mod has no
@@ -63,12 +66,13 @@ File `BepInEx\config\xcara.lordgraphics.cfg`:
 | Section | Key | Default | Meaning |
 |---|---|---|---|
 | `General` | `Enabled` | `true` | Use the graphics of this mod |
-| `Castle` | `LowWallsAsPalisade` | `true` | Low walls of European AI lords as a wooden palisade |
+| `Castle` | `LowWallsAsPalisade` | `true` | Low walls of European lords as a wooden palisade |
 | `Castle` | `KeepUnitHeight` | `41` | Draw units on the wooden keep this many pixels higher (41 = wall height difference between the Stronghold and the Crusader keep; 0 = off) |
 | `Castle` | `OwnWallLords` | (empty) | More custom lords with their own walls, names separated by commas (see "Own packages" below) |
-| `Land` | `WholeMap` | `true` | Split the whole map by the nearest keep; the territories of European AI lords become Stronghold land. `false`: only the area around their buildings |
+| `Land` | `WholeMap` | `true` | Split the whole map by the nearest keep; the territories of European lords become Stronghold land, computed once per game. `false`: only the area around their buildings, following new buildings |
 | `Land` | `SideFaces` | `true` | Side faces of raised tiles and cliffs in Stronghold look |
 | `Land` | `Trees` | `true` | Stronghold trees and shrubs on their land |
+| `Land` | `Minimap` | `true` | Show their land on the minimap in the colours of the Stronghold ground |
 
 ## Own packages: other castles for single lords
 
@@ -94,6 +98,8 @@ lords. This mod ships no such package; it only provides the function.
 | `src/Palisade.cs` | Wooden palisade on low walls: own APIShared `PaintEvents` registrations (tile graphic, chevron and `WallFillin` layer, order 90, before the lord packages at 100). Wall owner from the wall tile itself (tile owner number = player − 1); only number 0 falls back to keep territory, nearest building, nearest keep. Corner cap fallback: a second `WallFillin` registration at order 110 (after APIShared) gives still unclaimed corner caps `anim_castle` 44–83 the Stronghold image. Lords with their own wall package (read once at start from every `package.json` with a `tile_walls`/`tile_castle` folder: `customLords`, `aiLords`, `"*"`) are excluded |
 | `src/Keep.cs` | Harmony prefix on `GameMap.addUpdateChimp` (parameters `_objectID`, `heightAboveGround`, `nexthi`; height in tiles = px / 32): a unit on a tile of a keep (`STRUCT_KEEP_ONE` … `STRUCT_KEEP_FIVE`, APIShared `UnitAccess`/`BuildingAccess`) whose owner has the Stronghold graphics is drawn `KeepUnitHeight` px higher. The Stronghold keep roof is higher than the Crusader one (wall pieces 224 instead of 183 px); game state and lines of sight are unchanged |
 | `src/Ground.cs` | The land: a step 0–7 per tile, 21 lord variant packages, side faces, rebuild of the view |
+| `src/Culture.cs` | Is a player's lord European? AI: graphics type of the lord file; human: look of the lord in the game (APIShared `LordSkins.TryGetForPlayer`) |
+| `src/Minimap.cs` | Colours of the land on the minimap |
 | `src/Trees.cs` | Trees and shrubs: own registration at the `Org` paint layer |
 | `src/Textures.cs` | Loads `atlas.dds` (BC7, Script Extender `TextureExtensions.LoadDds`) when it is not older than `atlas.png`, else the PNG; reads `atlas.json` |
 | `Converter/convert.py` | Finds the games, builds the packages; `surroundings.py` builds `Ground` and `Trees`; `texconv.py` the optional BC7 step |
@@ -101,19 +107,30 @@ lords. This mod ships no such package; it only provides the function.
 **Steps.** Every tile gets a step: 0 = desert (unchanged), 1–6 = blend tiles, 7 = full Stronghold land. With `WholeMap` every
 tile belongs to the nearest keep (`GamePlayerManagerAPI.GetPlayerKeepPosition`, only players with buildings). In a European
 territory the step is `floor(4 + (tiles to the border + noise) / 3)`, so the change runs over about 20 tiles around the
-midline between two keeps; around buildings of other lords the sand stays (from about 4 tiles). On top, the area around
-European buildings is always land (full up to about 7 tiles, desert from about 22). A fixed noise (±5 tiles, ±1 step per
-tile) keeps step edges from showing. The map is recalculated only when buildings change (checksum every 3 s, about 50 ms
-for the 800 × 800 grid); when at least 250 tiles change, the view is rebuilt once with `GameMap.setMapRotation(<same
-direction>, -1, -1, true)`, at most once a minute, because APIShared does not redraw tiles that are already drawn.
+midline between a European and another keep; between two European keeps there is no border. A fixed noise (±5 tiles, ±1 step
+per tile) keeps step edges from showing. Since 0.3.0 this is computed once per game (about 45 ms for the 800 × 800 grid), only
+from the places of the lords: later buildings and defeated players change nothing. Start and end of a game come from the
+APIShared mission lifecycle. The lord of a human player appears a few seconds after the AI castles; the land waits up to 12 s
+for him. Everything of his castle drawn before that has the Crusader look, so `Culture.cs` has the view rebuilt once if the land
+has not done it. If you place your keep later by hand, the land is computed once more. With `WholeMap = false` the area around European
+buildings is land (full up to about 7 tiles, desert from about 22) and follows new buildings: when at least 250 tiles change,
+at most once a minute. After a change the view is rebuilt with `GameMap.setMapRotation(<same direction>, -1, -1, true)`, because
+APIShared does not redraw tiles that are already drawn.
 
-**Packages.** Each step is a `LordVariantPackage` (`Ground_1` … `Ground_7`, selector `lordGraphicsTypes [0, 4]`) whose owner
+**Packages.** Each step is a `LordVariantPackage` (`Ground_1` … `Ground_7`, selector `lordGraphicsTypes [0, 4]`, `cultures [European]`, `includeHumans`) whose owner
 resolver returns the player only on tiles of its step. Fertile tiles (tile type bits 0x10 oasis grass or 0x80 thick grass,
 the bits of the game's farm rule) use `GroundF_1` … `GroundF_7` (strong green); thin grass (0x01) and tiles next to fertile
 ones use `GroundM_1` … `GroundM_7` (patchy, half green, half hay); the rest of the grassland uses the plain steps (dry hay).
 Images per step: `tile_land8` (GM 2), `tile_land_macros` (GM 55), `tile_chevrons` (GM 3); only step 7: `tile_land_and_stones`
 (GM 60), `tile_land3` (GM 12), `tile_rocks8` (GM 56), `tile_cliffs` (GM 9). Rocks, cliffs and grass with stones cannot be
 blended: from step 3 on they use the full-step images.
+
+**Minimap.** The game's DLL paints the minimap tile by tile from fixed colour lists per kind of ground, again and again, and
+uses no graphics. `Minimap.cs` changes it in memory at two places (RVA `0xf61b4`, `0xf67cc`; the original bytes are checked first, with
+another build of the DLL nothing is changed): a short piece of machine code looks up one byte per tile, 0 = the game's colour,
+else a row of shades taken from the mean colours of the ground. The table is filled once, when the land is computed. Water, rock,
+ore, beach and player colours stay as in the game; trees, walls and the height shading are painted over it as before. Cost: about
+0.05–0.1 ms per simulation step (measured with the private version, speed 60). No file of the game is changed.
 
 **Side faces.** APIShared resolves no area owner for chevrons, so `Ground.cs` registers its own
 `PaintEvents.TryRegisterChevron` (order 95, files 3 and 9) and replaces the side face by the image of the tile's step. The
@@ -137,6 +154,18 @@ stays the strongest green. Rocks without a Stronghold picture (and Stronghold's 
 Crusader picture in grey. Nearly identical pictures (water, marsh) are left out.
 
 ## What was verified
+
+0.3.0 (2026-12-15, game 2.8.0.2, APIShared develop build, one PC), skirmish on Skalice with a human player and Sultan, Nomad, Frederick:
+
+- Packages with the `package.json` of 0.2.0: the first start added the rule for human players to both, the second start left them alone.
+- Player as Crusader: wooden keep, palisade, grey stone wall, Stronghold troops, green land, also on the minimap. Player as Arabic
+  lord: everything stays Crusader. The land was computed once per game.
+- `WholeMap = false` and a run without the `Ground` folder: the keep is Stronghold throughout (an earlier test build left parts drawn before
+  the lord appeared in sandstone; the view is now rebuilt once after he appears).
+- With the author's private version, same rules: Crusader female, Bedouin, Arabic female, Bedouin female; minimap compared with and
+  without the change in the same game on Skalice and Lakeside Tetrarchy.
+- Not tested: workshops of a human player, Scribe, Bessy, loading a save, a second game in the same session (simulated only), multiplayer,
+  a keep placed by hand, a new run of the converter (only its package rule changed).
 
 0.2.0 (2026-12-14, game 2.8.0.2, Script Extender 2.15.2, APIShared develop build, one PC):
 
@@ -167,7 +196,7 @@ Crusader picture in grey. Nearly identical pictures (water, marsh) are left out.
   - Converter: the texconv download (answer "n" = no download, Enter = download with correct SHA-256, a valid file is not
     downloaded again, a changed file is replaced, without a console no question) and the pip question of `convert.bat`
     (answer N: nothing installed).
-- Not tested: walls built by a human player (the human had no walls in the test), the pip installation itself (`Y`).
+- Not tested: the pip installation itself (`Y`).
 - Trees: the game counts tree pictures from 1 (`Tree_Oak-0` is picture 1). A test build of 0.2.0 looked them up from 0,
   so every 25th sway frame showed the next smaller size and the tree jumped. Fixed; checked in the game: all 25 sway
   frames of a size now show the same size (pine 308–312 px, chestnut 340–351 px, birch 222–251 px).
@@ -185,8 +214,9 @@ Crusader picture in grey. Nearly identical pictures (water, marsh) are left out.
 multiplayer. The earlier private version
 of the plugin was only tried on single maps; not every building, unit and animation was checked in the game.
 
-Known limits: the large gatehouse is cut off at the sides of its round towers; the land follows new buildings with a
-delay (the view is rebuilt at most once a minute, and only when at least 250 tiles change); churches of Arabian and
+Known limits: the large gatehouse is cut off at the sides of its round towers; the land does not follow later castles across
+the border; in a save in which a lord is already defeated his land belongs to the nearest remaining keep; a lord type changed in
+the options during a game counts from the next game on; churches of Arabian and
 Bedouin type, knights, the lord and peasants keep the Crusader look; seasonal grass and leaves of other mods are not
 applied on the Stronghold land; trees in the outer transition are a mix of palms and Stronghold trees by design.
 
@@ -210,13 +240,16 @@ Stronghold Crusader are trademarks of their owners. The files the converter gene
 
 ## Deutsch
 
-Grafik-Mod für **Stronghold Crusader: Definitive Edition**: KI-Lords sehen je nach Herkunft anders aus. Es ändert sich
+Grafik-Mod für **Stronghold Crusader: Definitive Edition**: Lords, KI und dein eigener, sehen je nach Herkunft anders aus. Es ändert sich
 nur die Grafik; Werte, Verhalten, Töne und Symbole bleiben.
 
 | Wer | Was | Quelle |
 |---|---|---|
-| europäische KI-Lords (Lord-Grafiktyp 0, 4) | **Stronghold**-Gebäude und -Einheiten; niedrige Wälle als **Holzpalisade** | erzeugt der Umwandler auf deinem PC |
-| ihr Land (seit 0.2.0) | **Stronghold-Land** in ihrem Gebiet: grüner fruchtbarer Boden, Grasland als trockenes Heu, graue Felsen und Klippen, Stronghold-Seitenflächen, Eichen, Kiefern, Birken und Sträucher statt Palmen; weicher Übergang zur Wüste an der Grenze | erzeugt der Umwandler auf deinem PC |
+| europäische Lords: KI-Lords mit Lord-Grafiktyp 0 oder 4 und seit 0.3.0 menschliche Spieler mit europäischem Lord | **Stronghold**-Gebäude und -Einheiten; niedrige Wälle als **Holzpalisade** | erzeugt der Umwandler auf deinem PC |
+| ihr Land (seit 0.2.0), auch auf der Minikarte (seit 0.3.0) | **Stronghold-Land** in ihrem Gebiet: grüner fruchtbarer Boden, Grasland als trockenes Heu, graue Felsen und Klippen, Stronghold-Seitenflächen, Eichen, Kiefern, Birken und Sträucher statt Palmen; weicher Übergang zur Wüste an der Grenze | erzeugt der Umwandler auf deinem PC |
+
+Dein eigener Lord ist der aus den Spieloptionen: Kreuzritter (männlich, weiblich), Schreiber und Bessy gelten als europäisch;
+Araber und Beduinen (männlich, weiblich) behalten die Crusader-Optik.
 
 **Der Download enthält keine Grafik von Firefly Studios.** Die Stronghold-Grafik entsteht aus deinen eigenen
 **Stronghold: Definitive Edition** und **Stronghold Crusader: Definitive Edition**. Ohne Stronghold DE hat der Mod keine
@@ -243,13 +276,20 @@ nicht nötig). Bevor der Umwandler gelaufen ist, ändert der Mod nichts und sagt
 **Einstellungen** (`BepInEx\config\xcara.lordgraphics.cfg`): `[General] Enabled`, `[Castle] LowWallsAsPalisade`,
 `[Castle] KeepUnitHeight` (Einheiten auf dem Holz-Bergfried so viele Pixel höher, Standard 41, 0 = aus), `[Castle]
 OwnWallLords` (weitere Custom-Lords mit eigenen Mauern), `[Land] WholeMap` (ganze Karte nach dem nächsten Bergfried aufteilen; aus = nur um die Gebäude), `[Land] SideFaces`
-(Seitenflächen und Klippen), `[Land] Trees` (Bäume und Sträucher). Technik: siehe englischer Teil.
+(Seitenflächen und Klippen), `[Land] Trees` (Bäume und Sträucher), `[Land] Minimap` (ihr Land auch auf der Minikarte in Stronghold-Farben). Das Land wird
+seit 0.3.0 einmal je Spiel nach den Plätzen der Lords berechnet; spätere Gebäude und besiegte Spieler ändern nichts. Technik: siehe englischer Teil.
 
 **Eigene Pakete:** Jeder Ordner mit `package.json` in `LordVariantPackages` wird bei APIShared angemeldet. Ein eigenes
 Paket, das einzelne Lords über `customLords` oder `aiLords` wählt (z. B. Abt und ein eigener Bischof mit eigener Burg),
 zeichnet APIShared vor den Stronghold-Paketen. Hat es einen Ordner `tile_walls` oder `tile_castle`, behalten diese Lords
 ihre Mauern: keine Palisade, keine Stronghold-Eckabdeckungen, keine Anhebung auf dem Bergfried. Der Mod liefert kein
 solches Paket mit, nur die Funktion.
+
+**Geprüft 0.3.0 (15.12.2026):** Gefechte auf Skalice mit menschlichem Spieler. Pakete von 0.2.0 wurden beim ersten Start ergänzt.
+Als Kreuzritter: Holz-Bergfried, Palisade, graue Mauer, Stronghold-Truppen und grünes Land, auch auf der Minikarte; als Araber bleibt
+alles Crusader. `WholeMap = false` und ein Lauf ohne Ordner `Ground`: Bergfried durchgehend Stronghold. Das Land wurde je Spiel
+einmal berechnet. Nicht getestet: Wirtschaftsgebäude des Spielers, Schreiber, Bessy, Spielstand laden, zweites Spiel in derselben
+Sitzung (nur nachgestellt), Mehrspieler, selbst gesetzter Bergfried, neuer Lauf des Umwandlers (nur seine Paketregel ist neu).
 
 **Geprüft 0.2.0 (14.12.2026):** Umwandler vollständig in eine Spielkopie (497 s mit BC7, ohne Warnungen); `Ground` und
 `Trees` Bild für Bild gleich den Dateien, mit denen der Autor spielt (35622 Bilder, 0 Abweichungen); Zuschauer-Gefecht

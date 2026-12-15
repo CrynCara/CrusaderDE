@@ -1,4 +1,4 @@
-// Wooden palisade on the low walls of European AI lords. APIShared can only replace one image by one image per package;
+// Wooden palisade on the low walls of European lords. APIShared can only replace one image by one image per package;
 // here the choice also depends on the tile (low wall, crenel next to it). The rule therefore runs as its own paint
 // registration before the lord packages (Order 90 < LordGraphicVariants.PaintOrder 100) and claims the image.
 // Atlas numbers (built by the converter): tile_walls 1064-1104, anim_castle 2000+n / 3000+n (corner pieces), and the
@@ -281,13 +281,13 @@ namespace xCara.LordGraphicsDE
             if (k > 0 && k < 8)
                 return WallOwners[key] = k + 1;
             int g = NearestKeep(x, y, true);
-            if (g <= 0) g = BuildingOwnerAround(tm, x, y, 10, false);
+            if (g <= 0) g = BuildingOwnerAround(tm, x, y, 10);
             if (g > 0)
                 WallOwners[key] = g;   // without a building nearby do not remember it (a tower may be built later)
             return g > 0 ? g : -1;
         }
 
-        private static int BuildingOwnerAround(GameTileManagerAPI tm, int x, int y, int r, bool onlyAi = true)
+        private static int BuildingOwnerAround(GameTileManagerAPI tm, int x, int y, int r)
         {
             for (int d = 1; d <= r; d++)
                 for (int dy = -d; dy <= d; dy++)
@@ -302,7 +302,7 @@ namespace xCara.LordGraphicsDE
                         if (g == 0)
                             continue;
                         int o = GameBuildingManagerAPI.Instance.GetOwner(g);
-                        if (o > 0 && (!onlyAi || IsAi(o)))
+                        if (o > 0)
                             return o;
                     }
             return -1;
@@ -321,7 +321,7 @@ namespace xCara.LordGraphicsDE
             return crenel;
         }
 
-        // European AI lords only (lord graphics type 0 or 4)
+        // European lords only, AI and human players (Culture.cs)
         private static bool Allowed(int x, int y)
         {
             var tm = GameTileManagerAPI.Instance;
@@ -339,15 +339,20 @@ namespace xCara.LordGraphicsDE
             if (IsAi(player))
             {
                 var lord = GamePlayerManagerAPI.Instance.GetAILord(player);
-                int type = GameAIManagerAPI.Instance.GetAICArray()[(int)lord].lord_gfx_type;
                 string custom = (GameAIManagerAPI.Instance.GetCustomAILordNameByPlayerId(player) ?? "").Trim();
                 bool own = custom.Length > 0 ? OwnWallLords.Contains(custom) : OwnWallAll || OwnWallAiLords.Contains(lord.ToString());
-                yes = (type == 0 || type == 4) && !own;
+                yes = Culture.IsEuropean(player) == true && !own;
+            }
+            else
+            {
+                bool? european = Culture.IsEuropean(player);
+                if (european == null) return false;             // lord not there yet: ask again later
+                yes = european.Value;
             }
             return AllowedPerPlayer[player] = yes;
         }
 
-        /// <summary>True when the tile's wall owner is a European AI lord without its own wall package.</summary>
+        /// <summary>True when the tile's wall owner is a European lord without its own wall package.</summary>
         internal static bool AllowedFor(int x, int y) => Allowed(x, y);
 
         // Lords with their own wall package keep their walls. A package in LordVariantPackages that has a folder tile_walls or
