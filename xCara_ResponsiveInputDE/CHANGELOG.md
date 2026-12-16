@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Requires APIShared 0.93.0 and its matching BepInEx patcher. Use a development SDK containing `SinglePlayerTickScheduling.TryRegisterInputAdvance`.
+- `EarlyTick` can advance a normal singleplayer step after the game has accepted mouse input. The regular frame presents the result. True Game Speed 0.5.0 or later can use the same scheduler for high-speed games.
+- `MaxQueuedFrames` and `NvidiaReflex` are independent of input registration. Selecting zero releases the queue override without replacing a newer value set elsewhere.
+- The game handles click routing, keys and minimap upload in their regular phases. The legacy `SameFrameMs`, `Keys`, `WaitAtFrameStart`, `ClickAtFrameStart`, `ClickFromWindows`, `FreezeGuard` and `Diagnostics` settings have no effect. APIShared recovers render buffers after an exception.
+
 ## 0.4.1 (2026-12)
 
 - **Fix:** after quitting, the game process stayed alive in the background (window gone, files locked until the process was ended in

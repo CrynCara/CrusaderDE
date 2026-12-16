@@ -2,12 +2,13 @@
   "GUID": "xcara.responsiveinputde",
   "Author": "xCara",
   "Name": "Responsive Input",
-  "Description": "Clicks take effect faster: the next simulation step starts at the click, short frame queue, NVIDIA Reflex. / Klicks wirken schneller: Der nächste Spieltakt startet beim Klick, kurze Bild-Warteschlange, NVIDIA Reflex.",
-  "Version": "0.4.1",
+  "Description": "Earlier singleplayer ticks after accepted mouse input, a shorter graphics queue and optional NVIDIA Reflex. / Frühere Einzelspieler-Ticks nach angenommenen Mauseingaben, kürzere Bildwarteschlange und optionales NVIDIA Reflex.",
+  "Version": "0.5.0",
   "SupportedGameVersions": [
     "2.8.0.2"
   ],
   "Manifest": 1,
   "MinimumScriptExtenderVersion": "2.14.0",
-  "Dependencies": []
+  "NetworkMode": 0,
+  "Dependencies": [{"GUID":"APIShared_Serp","MinimumVersion":"0.93.0"}]
 }
