@@ -33,7 +33,8 @@ Measured in a spectator game with four AI lords and about 30 other mods (steps p
 The limit is now the simulation itself: one step takes about 0.7 ms, so about 1300 steps per second is the most one game can do; late
 in a game with big armies it is less. Settings above 1200 bring nothing.
 
-**At speed 90 and below, and in multiplayer, the mod does nothing at all.**
+**At speed 90 and below, and in multiplayer, the mod does nothing**, unless you switch on `MinimapDecoupleUpTo90` (single player, see
+Settings).
 
 ## What you should know
 
@@ -64,6 +65,7 @@ of them.
 | MaxHiddenMs | 50 | A full export at the latest after this many milliseconds. |
 | MinimapDecouple | true | The minimap is not redrawn on every step. |
 | MinimapEveryMs | 50 | Minimap at most every this many milliseconds. |
+| MinimapDecoupleUpTo90 | false | The same at speed 90 and below, single player only. Helps on large maps with a zoomed-out minimap, where drawing it takes most of the time of a step. |
 | LeanState | true | The game state object is built only for shown steps and when a watched value changed. Set to false if a message, speech line or video ever seems to be missing at high speed. |
 | ThinSound | false | Leave out sound effects of steps that are not shown. |
 | UiOncePerFrame | true | The HUD is updated once per frame instead of once per buffer. |
@@ -80,7 +82,8 @@ Game 2.8.0.2 (build 24816905), BepInEx 5, Script Extender 2.14 or newer. APIShar
 Copy `xCara_TrueGameSpeedDE.dll` and `info.json` to `BepInEx\plugins\xCara_TrueGameSpeedDE\`.
 Set the highest speed in the Script Extender (`BepInEx\config\000shcdese.cfg`, `MaxGameSpeed`).
 
-Works together with Responsive Input (xCara_ResponsiveInputDE).
+Works together with Responsive Input (xCara_ResponsiveInputDE). Tested next to Bugfixes and QoL 1.0.246 and Pathfinding 0.1.17; use
+0.4.3 or newer with them (with 0.4.0 the game could stand still or show less than one picture per second at high speed).
 
 ---
 
@@ -120,7 +123,8 @@ Spielsekunde):
 Die Grenze ist jetzt die Simulation selbst: Ein Schritt dauert etwa 0,7 ms, mehr als rund 1300 Schritte je Sekunde schafft ein Spiel
 nicht; spät im Spiel mit großen Heeren sind es weniger. Einstellungen über 1200 bringen nichts.
 
-**Bei Tempo 90 und darunter sowie im Mehrspieler tut der Mod gar nichts.**
+**Bei Tempo 90 und darunter sowie im Mehrspieler tut der Mod nichts**, außer du schaltest `MinimapDecoupleUpTo90` ein (Einzelspieler,
+siehe Einstellungen).
 
 ## Was man wissen sollte
 
@@ -151,6 +155,7 @@ normalerweise braucht man keine davon.
 | MaxHiddenMs | 50 | Spätestens nach so vielen Millisekunden wieder ein voller Export. |
 | MinimapDecouple | true | Die Minikarte wird nicht bei jedem Schritt neu gezeichnet. |
 | MinimapEveryMs | 50 | Minikarte höchstens alle so viele Millisekunden. |
+| MinimapDecoupleUpTo90 | false | Dasselbe bei Tempo 90 und darunter, nur Einzelspieler. Hilft auf großen Karten mit herausgezoomter Minikarte; dort kostet sie den größten Teil eines Schritts. |
 | LeanState | true | Das Zustandsobjekt wird nur für gezeigte Schritte gebaut und wenn sich ein beobachteter Wert geändert hat. Auf false stellen, falls bei hohem Tempo je eine Meldung, ein Sprachsatz oder ein Video zu fehlen scheint. |
 | ThinSound | false | Geräusche nicht gezeigter Schritte auslassen. |
 | UiOncePerFrame | true | Das HUD wird einmal je Bild statt einmal je Puffer aufgefrischt. |
@@ -167,4 +172,5 @@ Spiel 2.8.0.2 (Build 24816905), BepInEx 5, Script Extender 2.14 oder neuer. APIS
 `xCara_TrueGameSpeedDE.dll` und `info.json` nach `BepInEx\plugins\xCara_TrueGameSpeedDE\` kopieren.
 Das Höchsttempo im Script Extender einstellen (`BepInEx\config\000shcdese.cfg`, `MaxGameSpeed`).
 
-Verträgt sich mit Responsive Input (xCara_ResponsiveInputDE).
+Verträgt sich mit Responsive Input (xCara_ResponsiveInputDE). Getestet neben Bugfixes and QoL 1.0.246 und Pathfinding 0.1.17; dort bitte
+0.4.3 oder neuer nehmen (mit 0.4.0 konnte das Spiel stehen bleiben oder bei hohem Tempo weniger als ein Bild je Sekunde zeigen).

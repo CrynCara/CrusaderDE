@@ -45,7 +45,7 @@ using HarmonyLib;
 
 namespace xCara.TrueGameSpeedDE
 {
-    [BepInPlugin(Guid, "True Game Speed", "0.4.0")]
+    [BepInPlugin(Guid, "True Game Speed", "0.4.3")]
     public sealed class Plugin : BaseUnityPlugin
     {
         internal const string Guid = "xcara.truegamespeedde";
@@ -117,6 +117,7 @@ namespace xCara.TrueGameSpeedDE
             int maxHiddenMs = Config.Bind(a, "MaxHiddenMs", 50, new ConfigDescription("A full export again after this many real ms at the latest, even without a new frame.", new AcceptableValueRange<int>(5, 1000))).Value;
             bool onlySpec = Config.Bind(a, "ExportOnDemandOnlySpectator", true, "ExportOnDemand only in spectator mode. In a played game every step then stays exported, because the data under the mouse pointer comes from the export.").Value;
             bool lean = Config.Bind(a, "LeanState", true, "Build the game state (PlayState, > 100 KB per step) only for shown steps and when a watched field changed; otherwise a shallow copy of the last one.").Value;
+            _cfgMinimapLow = Config.Bind(a, "MinimapDecoupleUpTo90", false, "EXPERIMENTAL: MinimapDecouple also at speed 90 and below (single player only). Saves time per step on large maps with a zoomed-out minimap.").Value;
             bool thin = Config.Bind(a, "ThinSound", false, "Leave out sounds (record type 16) of steps that are not shown. Off = every sound arrives.").Value;
             _selfCredit = Config.Bind(a, "SimSelfCredit", false, "The simulation thread credits itself with due steps after every step (independent of the timer tick).").Value;
             _simPrio = Config.Bind(a, "SimThreadPriority", ThreadPriority.Normal, "Priority of the simulation thread at speed > 90 (Normal = unchanged).").Value;
@@ -163,26 +164,30 @@ namespace xCara.TrueGameSpeedDE
             h.Patch(AccessTools.Constructor(typeof(MemoryBuffers)), postfix: M(nameof(CtorPostfix)));
             h.Patch(AccessTools.Method(typeof(EditorDirector), nameof(EditorDirector.preDLLCallActions)), prefix: M(nameof(PreDllPrefix)));
             h.Patch(AccessTools.Method(typeof(EditorDirector), nameof(EditorDirector.updateTick)), prefix: M(nameof(UpdateTickPrefix)));
+            h.Patch(AccessTools.Method(typeof(Director), "runSimTickTest"), transpiler: M(nameof(LoopTranspiler)));
             if (MemoryBuffers.instance != null) { Reserve(MemoryBuffers.instance); if (!_lazy) AddBuffers(MemoryBuffers.instance, "on load"); }
             _log.LogInfo(P + "loaded: enabled=" + _enabled + " credit=" + _credit + " drainAll=" + _drainAll + " noDrop=" + _noDrop +
                          " extraBuffers=" + _extraBuffers + " backlogMs=" + _backlogMs + " timerRes=" + _timerRes + " noThrottle=" + _noThrottle + " gate=" + _gate + " minimap=" + minimap + "/" + minimapMs + "ms" +
-                         " merge=" + Merge.MaxSteps + " onDemand=" + Export.OnDemand + " lean=" + State.Lean + " thinSound=" + Merge.ThinSound + " selfCredit=" + _selfCredit + " prio=" + _simPrio + " minTimerMs=" + _minTimerMs);
+                         " merge=" + Merge.MaxSteps + " onDemand=" + Export.OnDemand + " lean=" + State.Lean + " thinSound=" + Merge.ThinSound + " selfCredit=" + _selfCredit + " prio=" + _simPrio + " minTimerMs=" + _minTimerMs +
+                         " minimapUpTo90=" + Export.MinimapLow);
         }
 
         // ---------- Switches / profiles ----------
-        private static int _cfgMerge, _cfgMinimapMs; private static bool _cfgOnDemand, _cfgLean, _cfgSelfCredit, _cfgThin, _cfgMinimap, _cfgOnlySpec; private static ThreadPriority _cfgPrio;
+        private static int _cfgMerge, _cfgMinimapMs; private static bool _cfgOnDemand, _cfgLean, _cfgSelfCredit, _cfgThin, _cfgMinimap, _cfgOnlySpec, _cfgMinimapLow; private static ThreadPriority _cfgPrio;
 
         private static void ApplyConfig()
         {
             Merge.MaxSteps = _cfgMerge; Export.OnDemand = _cfgOnDemand; State.Lean = _cfgLean; Export.MinimapMs = _cfgMinimapMs; Export.MinimapOn = _cfgMinimap;
             _selfCredit = _cfgSelfCredit; _simPrio = _cfgPrio; Merge.ThinSound = _cfgThin; _gapEveryMs = _cfgGapEveryMs; _noExtra = false;
             Export.OnlySpectator = _cfgOnlySpec;
+            Export.MinimapLow = _cfgMinimapLow;
         }
 
         /// <summary>
         /// For comparison measurements: switches the parts while the game runs. Tokens joined by '+':
         /// cfg (the configured settings), tk03 (all 0.4.0 parts off, minimap every 8 ms = behaviour of 0.3.0), merge, export, lean,
         /// sc (self credit), prio (AboveNormal), nogap (no periodic gap), ton (ThinSound), puf0 (use only the 6 vanilla buffers),
+        /// low0 (nothing at speed &lt;= 90), mmlow (minimap decoupling at speed &lt;= 90),
         /// mm&lt;ms&gt; (minimap interval). Example: "tk03+merge+export+mm50".
         /// </summary>
         public static void SetProfile(string name)
@@ -193,6 +198,8 @@ namespace xCara.TrueGameSpeedDE
                 string t = raw.Trim().ToLowerInvariant();
                 if (t.Length == 0 || t == "cfg") continue;
                 if (t == "tk03") { Merge.MaxSteps = 1; Export.OnDemand = false; State.Lean = false; Export.MinimapMs = 8; _selfCredit = false; _simPrio = ThreadPriority.Normal; Merge.ThinSound = false; }
+                else if (t == "low0") Export.MinimapLow = false;
+                else if (t == "mmlow") Export.MinimapLow = true;
                 else if (t == "merge") Merge.MaxSteps = Math.Max(2, _cfgMerge);
                 else if (t == "export") Export.OnDemand = true;
                 else if (t == "lean") State.Lean = true;
@@ -207,7 +214,8 @@ namespace xCara.TrueGameSpeedDE
             }
             Export.Force = true;
             _log.LogInfo(P + "Profile '" + name + "': merge=" + Merge.MaxSteps + " onDemand=" + Export.OnDemand + " lean=" + State.Lean + " minimapMs=" + Export.MinimapMs +
-                         " selfCredit=" + _selfCredit + " prio=" + _simPrio + " gapEveryMs=" + _gapEveryMs + " thinSound=" + Merge.ThinSound + " noExtra=" + _noExtra);
+                         " selfCredit=" + _selfCredit + " prio=" + _simPrio + " gapEveryMs=" + _gapEveryMs + " thinSound=" + Merge.ThinSound + " noExtra=" + _noExtra +
+                         " minimapUpTo90=" + Export.MinimapLow);
         }
 
         /// <summary>Units held by the display against the DLL's display list (ghost check), see Export.Consistency.</summary>
@@ -250,6 +258,9 @@ namespace xCara.TrueGameSpeedDE
         /// <summary>Hooks allowed: speed &gt; 90, no multiplayer.</summary>
         internal static bool ActiveRate(Director d) => _enabled && d != null && !_mp(d) && 1.0 / _eft(d) > 90.5;
 
+        /// <summary>Single player at speed &lt;= 90: only the parts with an "UpTo90" setting may act here. Never in multiplayer.</summary>
+        internal static bool LowRate(Director d) => _enabled && d != null && !_mp(d) && 1.0 / _eft(d) <= 90.5;
+
         // ---------- a) Credit by the clock ----------
         private static bool TimerPrefix(Director __instance)
         {
@@ -259,7 +270,11 @@ namespace xCara.TrueGameSpeedDE
             if (!act || !_credit)
             {
                 _wasActive = false;
-                if (_running(__instance) && !_paused(__instance)) Interlocked.Increment(ref cCredit);
+                if (_running(__instance) && !_paused(__instance))
+                {
+                    Interlocked.Increment(ref cCredit);
+                    if (Export.MinimapLow && LowRate(__instance)) CapBacklogLow(__instance);
+                }
                 return true; // original: one step per tick
             }
             Credit(__instance);
@@ -275,6 +290,17 @@ namespace xCara.TrueGameSpeedDE
             }
             __instance.UpdateMultiplayer(false);
             return false;
+        }
+
+        // MinimapDecoupleUpTo90: the game queues a step per timer tick without a limit. In vanilla a slow step hides that; with steps
+        // three times as fast, the backlog of a hitch would be caught up in a visible fast-forward. So, as above speed 90, at most
+        // BacklogMs of game time stay queued; the rest expires. The original adds one step after this, so one is taken away here.
+        private static void CapBacklogLow(Director d)
+        {
+            int max = Math.Max(4, (int)(_backlogMs / 1000.0 / _eft(d)));
+            if (Volatile.Read(ref _frames(d)) < max) return;
+            Interlocked.Decrement(ref _frames(d));
+            Interlocked.Increment(ref cCapped);
         }
 
         // Saving: Director.SafeToSave requires FramesToProcess <= 0 and waits for that for at most 1 s (on the main thread).
@@ -320,8 +346,9 @@ namespace xCara.TrueGameSpeedDE
         // ---------- b) Buffers ----------
         private static void CtorPostfix(MemoryBuffers __instance) { Reserve(__instance); if (!_lazy) AddBuffers(__instance, "in the constructor"); }
 
-        // Reserve capacity up front: a later Add() does not allocate a new array, so the simulation thread always reads
-        // valid entries by index (FreePrefix).
+        // Reserve capacity up front: a later Add() does not allocate a new array. Add() raises the count before it writes the entry, so the
+        // simulation thread can still see an empty entry for a moment: every reader on that thread skips null (an exception there ends
+        // the thread, and the game stands still for good).
         private static void Reserve(MemoryBuffers mb) { var pool = _pool(mb); if (pool.Capacity < VanillaBuffers + 64) pool.Capacity = VanillaBuffers + 64; }
 
         // f) On the main thread at the start of Director.Update, as soon as speed > 90 applies for the first time.
@@ -376,6 +403,7 @@ namespace xCara.TrueGameSpeedDE
             for (int i = 0; i < lim; i++)
             {
                 var item = pool[i];
+                if (item == null) continue;
                 if (!item.locked && !item.gotData)
                 {
                     item.locked = true;
@@ -402,7 +430,7 @@ namespace xCara.TrueGameSpeedDE
             if (mb == null) return int.MaxValue / 2;
             var pool = _pool(mb);
             int lim = Limit(pool), n = 0;
-            for (int i = 0; i < lim; i++) { var b = pool[i]; if (!b.locked && !b.gotData) n++; }
+            for (int i = 0; i < lim; i++) { var b = pool[i]; if (b != null && !b.locked && !b.gotData) n++; }
             return n;
         }
 
@@ -412,7 +440,7 @@ namespace xCara.TrueGameSpeedDE
             if (mb == null) return true;
             var pool = _pool(mb);
             int lim = Limit(pool);
-            for (int i = 0; i < lim; i++) { var b = pool[i]; if (!b.locked && !b.gotData) return true; }
+            for (int i = 0; i < lim; i++) { var b = pool[i]; if (b != null && !b.locked && !b.gotData) return true; }
             return false;
         }
 
@@ -421,18 +449,14 @@ namespace xCara.TrueGameSpeedDE
         // Director.Update: "if (num >= 3 || ...) break;" -> replace 3 with PerFrame().
         private static IEnumerable<CodeInstruction> UpdateTranspiler(IEnumerable<CodeInstruction> code)
         {
-            int n = 0;
-            foreach (var ci in code)
-            {
-                if (ci.opcode == OpCodes.Ldc_I4_3)
-                {
-                    n++;
-                    yield return new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(Plugin), nameof(PerFrame))).MoveLabelsFrom(ci);
-                    continue;
-                }
-                yield return ci;
-            }
-            if (n != 1) _log.LogWarning(P + "Update: " + n + " places 'ldc.i4.3' replaced (expected 1).");
+            var list = new List<CodeInstruction>(code);
+            int at = -1, n = 0;
+            for (int i = 1; i < list.Count - 1; i++)
+                if (list[i].opcode == OpCodes.Ldc_I4_3 && list[i - 1].IsLdloc() && (list[i + 1].opcode == OpCodes.Bge || list[i + 1].opcode == OpCodes.Bge_S)) { at = i; n++; }
+            // Only the one comparison "num >= 3"; another 3 that a mod may have added stays untouched.
+            if (n == 1) list[at] = new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(Plugin), nameof(PerFrame))).MoveLabelsFrom(list[at]);
+            else _log.LogWarning(P + "Update: comparison 'num >= 3' found " + n + " times (expected 1) - at most 3 buffers per frame as in the original.");
+            return list;
         }
 
         public static int PerFrame()
@@ -493,7 +517,32 @@ namespace xCara.TrueGameSpeedDE
             Interlocked.Increment(ref cGaps);
         }
 
-        private static void UpdateTickPrefix()
+        // Pauses and waits belong between two steps, outside the engine lock. A hook on EngineInterface.run is too early (APIShared holds the
+        // lock around the whole call). EditorDirector.updateTick, which the game calls right after it, is only "currentTicks++": as soon as
+        // another mod has the step loop compiled anew, the JIT inlines that call and a hook on it never runs again - then nothing paused at
+        // all and the picture stood still at high speed. So the call in the loop itself is replaced by ours.
+        private static bool _inLoop;
+
+        private static IEnumerable<CodeInstruction> LoopTranspiler(IEnumerable<CodeInstruction> code)
+        {
+            var list = new List<CodeInstruction>(code);
+            var tick = AccessTools.Method(typeof(EditorDirector), nameof(EditorDirector.updateTick));
+            int at = list.FindIndex(c => c.Calls(tick));
+            _inLoop = at >= 0 && list.FindLastIndex(c => c.Calls(tick)) == at;
+            if (_inLoop) { list[at].opcode = OpCodes.Call; list[at].operand = AccessTools.Method(typeof(Plugin), nameof(AfterStep)); }
+            else _log.LogWarning(P + "step loop: call of updateTick not found once - pauses stay on updateTick itself.");
+            return list;
+        }
+
+        public static void AfterStep(EditorDirector director)
+        {
+            BetweenSteps();
+            director.updateTick();
+        }
+
+        private static void UpdateTickPrefix() { if (!_inLoop) BetweenSteps(); }
+
+        private static void BetweenSteps()
         {
             Gap();
             if (_selfCredit && _credit) { Director d = Director.instance; if (ActiveRate(d)) Credit(d); }
@@ -613,7 +662,7 @@ namespace xCara.TrueGameSpeedDE
                          " hud_ms_per_call=" + (uc > 0 ? ui * f / uc : 0).ToString("F2") + " hud_calls_s=" + (uc / s).ToString("F1") + " hud_saved_s=" + (us / s).ToString("F1") +
                          " gaps_s=" + (Interlocked.Exchange(ref cGaps, 0) / s).ToString("F1") +
                          " budget_stops_s=" + (Interlocked.Exchange(ref cBudgetStops, 0) / s).ToString("F1") + " buffers=" + (MemoryBuffers.instance != null ? _pool(MemoryBuffers.instance).Count : 0) +
-                         " minimap=" + Interlocked.Exchange(ref Export.Drawn, 0) + "/" + Interlocked.Exchange(ref Export.SkippedDraw, 0) + " leak=" + BufferGuard.Freed +
+                         " minimap=" + Interlocked.Exchange(ref Export.Drawn, 0) + "/" + Interlocked.Exchange(ref Export.SkippedDraw, 0) + " refused=" + Interlocked.Exchange(ref Export.Refused, 0) + " leak=" + BufferGuard.Freed +
                          " | shown_s=" + (Interlocked.Exchange(ref Export.Shown, 0) / s).ToString("F1") + " hidden_s=" + (Interlocked.Exchange(ref Export.Hidden, 0) / s).ToString("F1") +
                          " merge=" + Interlocked.Exchange(ref Merge.Merged, 0) + "/" + Interlocked.Exchange(ref Merge.Standalone, 0) + "/" + Interlocked.Exchange(ref Merge.SealedSteps, 0) +
                          " records=" + Interlocked.Exchange(ref Merge.Records, 0) + " seals=" + Merge.WhyText() + "state_built_s=" + (Interlocked.Exchange(ref State.Built, 0) / s).ToString("F1") +

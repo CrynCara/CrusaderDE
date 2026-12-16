@@ -3,7 +3,7 @@
   "Author": "xCara",
   "Name": "True Game Speed",
   "Description": "A game speed above 90 really arrives: up to about 1100 simulation steps per second instead of about 170. Speed 90 and below and multiplayer stay untouched. / Ein Spieltempo über 90 kommt wirklich an: bis etwa 1100 Simulationsschritte je Sekunde statt etwa 170. Tempo bis 90 und Mehrspieler bleiben unverändert.",
-  "Version": "0.4.0",
+  "Version": "0.4.3",
   "SupportedGameVersions": [
     "2.8.0.2"
   ],

@@ -8,7 +8,7 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>0.4.0</Version>
+    <Version>0.4.3</Version>
     <!-- no PDB, so the DLL carries no local paths -->
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>

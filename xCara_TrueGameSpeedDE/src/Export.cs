@@ -28,9 +28,11 @@ namespace xCara.TrueGameSpeedDE
         private const int ViewCall = 0x86a68, ViewFn = 0x41d60;
         private const int DiffCall = 0x86ab2, DiffFn = 0x19d430;
         private const int MinimapCall = 0x86b9b, MinimapFn = 0xf5a40;
+        private const int MapRotation = 0x60ad40c; // read by the minimap function itself to select its walk
 
         // switches (may change while the game runs: SetProfile)
         internal static bool OnDemand, MinimapOn, OnlySpectator;
+        internal static bool MinimapLow;           // also at speed <= 90 in single player (off by default, see README "Speed 90 and below")
         internal static int MinimapMs, MaxHiddenMs;
         private static bool _patchMinimap, _patchExport;
 
@@ -42,6 +44,7 @@ namespace xCara.TrueGameSpeedDE
         private static bool _tried, _okExport, _okMinimap;
         private static long _lastDraw, _lastShown;
         private static byte[] _latest;
+        private static int _radarWidth, _rotation = -1;
         internal static long Drawn, SkippedDraw, Shown, Hidden;
         private static readonly List<byte[]> Arrays = new List<byte[]>();
         private static AccessTools.FieldRef<MemoryBuffers, List<MemoryBuffers.MemBuffer>> _pool;
@@ -55,6 +58,7 @@ namespace xCara.TrueGameSpeedDE
             _pool = AccessTools.FieldRefAccess<MemoryBuffers, List<MemoryBuffers.MemBuffer>>("bufferPool");
             _lastRadar = AccessTools.FieldRefAccess<GameMap, byte[]>("lastRadarMap");
             h.Patch(AccessTools.Method(typeof(MemoryBuffers), nameof(MemoryBuffers.getFreeBuffer)), postfix: new HarmonyMethod(typeof(Export), nameof(FreePostfix)) { priority = Priority.Last });
+            h.Patch(AccessTools.Method(typeof(MemoryBuffers), nameof(MemoryBuffers.returnBuffer)), prefix: new HarmonyMethod(typeof(Export), nameof(ReturnPrefix)) { priority = Priority.First });
         }
 
         // Simulation thread, between buffer selection and DLL_RunTick.
@@ -78,12 +82,20 @@ namespace xCara.TrueGameSpeedDE
             if (!_okMinimap) return;
             byte[] r = __result.radarMap;
             if (r == null) { *_skipMinimap = 0; return; }
-            bool draw = !active || !MinimapOn || MinimapMs <= 0 || _latest == null || _latest.Length != r.Length
+            bool mapActive = active || (MinimapLow && Plugin.LowRate(d));
+            // The row length of the picture is the minimap size: after a zoom change the old picture must not be shown again.
+            int width = GameMap.instance != null ? GameMap.instance.RadarMapWidth : 0;
+            bool resized = width != _radarWidth; _radarWidth = width;
+            // After a map rotation the old picture and the old click table are worthless: draw at once (the DLL's rotation, 0/2/4/6).
+            int rotation = *(int*)(Native.Dll + MapRotation);
+            bool rotated = rotation != _rotation; _rotation = rotation;
+            bool draw = !mapActive || resized || rotated || d.Paused || !MinimapOn || MinimapMs <= 0 || _latest == null || _latest.Length != r.Length
                         || (show && (now - _lastDraw) * 1000 >= (long)MinimapMs * Stopwatch.Frequency);
             if (draw)
             {
                 byte[] a = PickFree(__result, r);
                 if (!ReferenceEquals(a, r)) __result.radarMap = a;
+                _before = _latest; _beforeDraw = _lastDraw; if (mapActive) Mark(__result, a, width); else _marked = null;
                 *_skipMinimap = 0; _lastDraw = now; _latest = a; Drawn++;
             }
             else
@@ -91,6 +103,43 @@ namespace xCara.TrueGameSpeedDE
                 __result.radarMap = _latest;
                 *_skipMinimap = 1; SkippedDraw++;
             }
+        }
+
+        // Another mod may leave out our draw (its own minimap interval at the entry of 0xf5a40). The array then still holds an older
+        // picture, and the following steps would show it as the newest one. So one pixel is marked before the step; if the mark is still
+        // there afterwards nothing was drawn: keep the previous picture and ask again at the next step.
+        private const uint NotDrawn = 0x00030201; // alpha 0, the minimap writes opaque pixels
+        private static MemoryBuffers.MemBuffer _marked;
+        private static byte[] _before;
+        private static long _beforeDraw;
+        private static int _markAt;
+        internal static long Refused;
+
+        private static void Mark(MemoryBuffers.MemBuffer buffer, byte[] a, int width)
+        {
+            _marked = null;
+            if (width <= 0 || a.Length < width * width * 4) return;
+            _markAt = (width / 2 * width + width / 2) * 4;
+            fixed (byte* p = a) *(uint*)(p + _markAt) = NotDrawn;
+            _marked = buffer;
+        }
+
+        // Simulation thread, first of all hooks on returnBuffer: the step is computed, the buffer not yet handed over.
+        private static void ReturnPrefix(MemoryBuffers.MemBuffer __0)
+        {
+            if (_marked == null || !ReferenceEquals(__0, _marked)) return;
+            _marked = null;
+            byte[] a = __0.radarMap;
+            if (a == null || a.Length < _markAt + 4) return;
+            fixed (byte* p = a)
+            {
+                if (*(uint*)(p + _markAt) != NotDrawn) return;
+                *(uint*)(p + _markAt) = 0xFF000000;
+            }
+            Refused++;
+            if (_before == null || _before.Length != a.Length) return;
+            __0.radarMap = _latest = _before;
+            _lastDraw = _beforeDraw;
         }
 
         private static bool Spectator()
