@@ -30,7 +30,11 @@ namespace xCara.ResponsiveInputDE
         private static AccessTools.FieldRef<Director, int> _queued;
         private static AccessTools.FieldRef<Director, bool> _running, _inEngine;
         private static AccessTools.FieldRef<EditorDirector, int> _left;
-        private static AccessTools.FieldRef<EditorDirector, bool> _overUI;
+        private static AccessTools.FieldRef<EditorDirector, bool> _overUI, _ignoreDown;
+        private static AccessTools.FieldRef<EditorDirector, DateTime> _ignoreDownUntil;
+        /// <summary>Another mod patches updateLeftMouseStateForEngine, i.e. it may claim or reject a click. Then no click is handed over early.</summary>
+        private static volatile bool _otherOwner;
+        private static int _nextOwnerCheck;
         private static AccessTools.FieldRef<EditorDirector, int[]> _onScreen;
         private static bool _atFrameStart;
         [ThreadStatic] private static bool _ownCall;
@@ -51,6 +55,8 @@ namespace xCara.ResponsiveInputDE
             _inEngine = AccessTools.FieldRefAccess<Director, bool>("InEngine");
             _left = AccessTools.FieldRefAccess<EditorDirector, int>("leftMouseStateForEngine");
             _overUI = AccessTools.FieldRefAccess<EditorDirector, bool>("overNoesisUI");
+            _ignoreDown = AccessTools.FieldRefAccess<EditorDirector, bool>("ignoreNextMouseDown");
+            _ignoreDownUntil = AccessTools.FieldRefAccess<EditorDirector, DateTime>("ignoreNextMouseDownTime");
             _onScreen = AccessTools.FieldRefAccess<EditorDirector, int[]>("onScreenChimpsList");
             h.Patch(AccessTools.Method(typeof(GameMap), "ApplyRadarMap"), prefix: new HarmonyMethod(typeof(FrameStart), nameof(RadarPrefix)));
             h.Patch(AccessTools.Method(typeof(EditorDirector), "updateLeftMouseStateForEngine"), prefix: new HarmonyMethod(typeof(FrameStart), nameof(LeftStatePrefix)));
@@ -108,10 +114,12 @@ namespace xCara.ResponsiveInputDE
         {
             try
             {
-                if (!EarlyTick.Enabled || !EarlyClick || _handedOver) return false;
+                if (!EarlyTick.Enabled || !EarlyClick || _handedOver || _otherOwner) return false;
                 if (!InGame(out var d) || d.Paused || d.MultiplayerGame || d.EngineFrameRate > 90) return false;
                 var ed = EditorDirector.instance; var mc = MainControls.instance;
                 if (ed == null || mc == null || _overUI(ed) || _left(ed) != 0) return false;
+                // The game drops this press itself (double click in the load/save window).
+                if (_ignoreDown(ed) && _ignoreDownUntil(ed) > DateTime.UtcNow) return false;
                 int act = mc.CurrentAction;
                 if (act != 0 && act != 5) return false;
                 if (Math.Abs(clientX - _lastX) > 2 || Math.Abs(clientY - _lastY) > 2) return false;
@@ -141,6 +149,9 @@ namespace xCara.ResponsiveInputDE
         {
             try
             {
+                // The game has seen this press now. Whether it used or rejected it: the next press is a new one and must not be ignored.
+                if (Input.GetMouseButtonDown(0)) Volatile.Write(ref _swallowUntil, 0);
+                if (Time.frameCount >= _nextOwnerCheck) { _nextOwnerCheck = Time.frameCount + 120; CheckOtherOwner(); }
                 var p = Input.mousePosition;
                 _lastX = (int)p.x; _lastY = Screen.height - (int)p.y;
                 if (EarlyClick && EarlyTick.Enabled && InGame(out _) && MainControls.instance != null && MainControls.instance.CurrentAction == 0 && GameMap.instance != null)
@@ -150,6 +161,22 @@ namespace xCara.ResponsiveInputDE
                 }
             }
             catch { }
+        }
+
+        // A mod that patches updateLeftMouseStateForEngine decides on the main thread whether a click belongs to it (for example placing
+        // buildings by dragging). An early hand-over, above all from the hook thread, would get past that decision.
+        private static void CheckOtherOwner()
+        {
+            if (_otherOwner) return;
+            var info = Harmony.GetPatchInfo(AccessTools.Method(typeof(EditorDirector), "updateLeftMouseStateForEngine"));
+            if (info == null) return;
+            foreach (string owner in info.Owners)
+            {
+                if (owner == Plugin.Guid) continue;
+                _otherOwner = true;
+                Plugin.Log.LogInfo("ClickAtFrameStart/ClickFromWindows off: " + owner + " handles clicks itself. EarlyTick and SameFrameMs stay active.");
+                return;
+            }
         }
 
         // Director.Update: wait for the step of a handed over click, then draw it in this frame.

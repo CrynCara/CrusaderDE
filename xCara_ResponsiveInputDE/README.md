@@ -29,6 +29,8 @@ picture has been shown, so everything after it in the frame - including reading 
 Settings are in `BepInEx\config\xcara.responsiveinputde.cfg`, section `[Responsive Input]`.
 In multiplayer only MaxQueuedFrames, NvidiaReflex, WaitAtFrameStart and FreezeGuard are active; the simulation is left alone.
 Game speeds above 90 (spectator) get no early step and no early click.
+If another mod handles left clicks itself (for example Bugfixes and QoL), ClickAtFrameStart and ClickFromWindows switch themselves off and
+say so in the log; everything else stays active.
 
 ## How it works (hooks)
 
@@ -105,6 +107,8 @@ und dann noch auf das nächste Bild.
   Bild ein. Der Schutz gibt solche Puffer frei.
 
 Im Mehrspieler wirken nur MaxQueuedFrames, NvidiaReflex, WaitAtFrameStart und FreezeGuard.
+Behandelt ein anderer Mod Linksklicks selbst (z. B. Bugfixes and QoL), schalten sich ClickAtFrameStart und ClickFromWindows ab und melden
+das im Log; alles andere bleibt aktiv.
 
 **Voraussetzungen:** Spielversion 2.8.0.2, BepInEx 5, Script Extender ab 2.14. APIShared wird nicht gebraucht.
 **Installation:** `xCara_ResponsiveInputDE.dll` und `info.json` nach `BepInEx\plugins\xCara_ResponsiveInputDE\`.

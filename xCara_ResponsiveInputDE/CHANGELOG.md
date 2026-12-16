@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.2 (2026-12-16)
+
+- **Fix:** a press that the game itself ignores (double click in the load/save window) is no longer handed over early. / Behoben: Ein
+  Klick, den das Spiel selbst verwirft (Doppelklick im Lade-/Speicherfenster), wird nicht mehr vorab weitergegeben.
+- **Fix:** a press right after a rejected one is no longer lost. / Behoben: Ein Klick direkt nach einem verworfenen geht nicht mehr
+  verloren.
+- ClickAtFrameStart and ClickFromWindows switch themselves off when another mod handles left clicks itself (it patches
+  `updateLeftMouseStateForEngine`), for example "place buildings by dragging" of Bugfixes and QoL. / Beide schalten sich ab, wenn ein
+  anderer Mod Linksklicks selbst behandelt, z. B. „Gebäude durch Ziehen setzen“ von Bugfixes and QoL.
+
 ## 0.4.1 (2026-12)
 
 - **Fix:** after quitting, the game process stayed alive in the background (window gone, files locked until the process was ended in
