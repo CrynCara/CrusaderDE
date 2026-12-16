@@ -11,7 +11,7 @@ using BepInEx.Logging;
 
 namespace xCara.LordGraphicsDE
 {
-    [BepInPlugin(Guid, "Lord Graphics", "0.3.0")]
+    [BepInPlugin(Guid, "Lord Graphics", "0.3.1")]
     [BepInDependency("000shcdese", "2.14.0")]
     [BepInDependency("APIShared_Serp", "0.87.0")]
     public class Plugin : BaseUnityPlugin

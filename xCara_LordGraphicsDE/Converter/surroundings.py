@@ -99,6 +99,23 @@ def tone_down(a):
     return out
 
 
+def fill_edges(a, steps=4):
+    """Continues the colour of the visible pixels into their transparent neighbours (alpha stays 0). Texture filtering also
+    samples those at the edges of a tile; blend() leaves them black, which would show as thin dark lines between the tiles."""
+    rgb, done = a[..., :3].astype('int32'), a[..., 3] > 0
+    for _ in range(steps):
+        total, count = np.zeros_like(rgb), np.zeros(done.shape, 'int32')
+        for shift in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            near = np.roll(done, shift, (0, 1))
+            total += np.roll(rgb, shift, (0, 1)) * near[..., None]
+            count += near
+        new = ~done & (count > 0)
+        rgb[new] = total[new] // count[new][:, None]
+        done = done | new
+    a[..., :3] = rgb
+    return a
+
+
 def pack(parts, folder, group, masks=None, separator=' '):
     """parts: [(nr, rgba uint8, pivot_x, pivot_y)]; the same image object is stored only once."""
     places, order = {}, []
@@ -135,7 +152,7 @@ def pack(parts, folder, group, masks=None, separator=' '):
     for stale in ('atlas.dds', 'atlas_m.dds', 'atlas_m.png'):
         if os.path.isfile(os.path.join(folder, stale)):
             os.remove(os.path.join(folder, stale))
-    Image.fromarray(atlas).save(os.path.join(folder, 'atlas.png'))
+    Image.fromarray(fill_edges(atlas)).save(os.path.join(folder, 'atlas.png'))
     if masks:
         Image.fromarray(mask).save(os.path.join(folder, 'atlas_m.png'))
     with open(os.path.join(folder, 'atlas.json'), 'w', encoding='utf-8') as f:

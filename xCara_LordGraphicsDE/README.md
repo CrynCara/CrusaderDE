@@ -57,6 +57,9 @@ delete its folder (`LordVariantPackages\Stronghold_Buildings`, `LordVariantPacka
 Version 0.1.x had the ground as the package `LordVariantPackages\Stronghold_Ground`; the converter deletes it when it
 builds `Ground`, and the plugin ignores it as long as `Ground` is complete.
 
+**Updating from 0.2.0 or 0.3.0 to 0.3.1:** run the converter once more, otherwise the thin dark lines between the ground tiles
+stay. Ground and trees are enough: `convert.bat --only ground trees`.
+
 Before the converter has run, the mod changes nothing and says so in the log.
 
 ## Settings
@@ -151,9 +154,18 @@ blends them with a fixed noise per picture (straw-coloured stalks in the transit
 Stronghold's straw-coloured slope tiles (`tile_land8` from about 151, some `tile_land_macros`) and side faces are pulled to
 the meadow colour first. A Crusader tile that is mostly green (oasis grass) is not replaced in the plain steps, so farmland
 stays the strongest green. Rocks without a Stronghold picture (and Stronghold's blue placeholder, `tile_cliffs` 32) are the
-Crusader picture in grey. Nearly identical pictures (water, marsh) are left out.
+Crusader picture in grey. Nearly identical pictures (water, marsh) are left out. Before an atlas is saved, the colour of the
+visible pixels is continued four pixels into the transparent area (alpha stays 0), because texture filtering samples those
+pixels too; black ones show as dark lines along the tile edges.
 
 ## What was verified
+
+0.3.1 (2026-12-16, one PC), only the converter changed:
+
+- Real run with `--only ground trees --bc7 yes` (226 s, 68 atlases, no warnings), compared image by image with the corrected land of
+  the author's private version: 36365 images (with foliage masks), 0 differences, transparent edge pixels included.
+- That corrected land in the game, private plugin version, skirmish on Kims_AI_2v2, old and new atlases with the same line-up: the lines
+  are gone. The lines were not looked at in the game with this public plugin build; it compiles.
 
 0.3.0 (2026-12-15, game 2.8.0.2, APIShared develop build, one PC), skirmish on Skalice with a human player and Sultan, Nomad, Frederick:
 
@@ -268,6 +280,9 @@ ausführen. Einen Teil entfernen: seinen Ordner löschen (`LordVariantPackages\S
 `LordVariantPackages\Stronghold_Units`, `Ground`, `Trees`). Das alte Bodenpaket `Stronghold_Ground` aus 0.1.x löscht der
 Umwandler beim Bau von `Ground`.
 
+**Update von 0.2.0 oder 0.3.0 auf 0.3.1:** den Umwandler einmal erneut ausführen, sonst bleiben die feinen dunklen Linien
+zwischen den Bodenkacheln. Boden und Bäume genügen: `convert.bat --only ground trees`.
+
 Optionen: `--only buildings units ground trees` (nur einzelne Teile), `--bc7 ask|yes|no` (BC7-Texturen `atlas.dds`, ein
 Viertel des Grafikspeichers; Standard: fragen), `--texconv <Datei>`, `--cactus <Ordner>` (andere Ersatzbilder für die
 Kakteen), `--legacy-positions` (einige Einheiten- und Animationsbilder wie frühe private Fassungen, bis 32 px daneben;
@@ -284,6 +299,10 @@ Paket, das einzelne Lords über `customLords` oder `aiLords` wählt (z. B. Abt u
 zeichnet APIShared vor den Stronghold-Paketen. Hat es einen Ordner `tile_walls` oder `tile_castle`, behalten diese Lords
 ihre Mauern: keine Palisade, keine Stronghold-Eckabdeckungen, keine Anhebung auf dem Bergfried. Der Mod liefert kein
 solches Paket mit, nur die Funktion.
+
+**Geprüft 0.3.1 (16.12.2026):** Nur der Umwandler ist geändert. Echter Lauf mit `--only ground trees --bc7 yes` (226 s, ohne
+Warnungen), Bild für Bild gleich dem korrigierten Boden der privaten Fassung (36365 Bilder samt Laubmasken, 0 Abweichungen). Mit
+diesem Boden sind die Linien im Spiel weg (private Plugin-Fassung); mit diesem öffentlichen Bau nicht eigens im Spiel angesehen.
 
 **Geprüft 0.3.0 (15.12.2026):** Gefechte auf Skalice mit menschlichem Spieler. Pakete von 0.2.0 wurden beim ersten Start ergänzt.
 Als Kreuzritter: Holz-Bergfried, Palisade, graue Mauer, Stronghold-Truppen und grünes Land, auch auf der Minikarte; als Araber bleibt

@@ -3,7 +3,7 @@
   "Author": "xCara",
   "Name": "Lord Graphics",
   "Description": "Stronghold buildings, units, ground and wooden palisades for European lords (AI and player), built from your own game files. / Stronghold-Gebäude, -Einheiten, -Boden und Holzpalisaden für europäische Lords (KI und Spieler), aus den eigenen Spieldateien erzeugt.",
-  "Version": "0.3.0",
+  "Version": "0.3.1",
   "SupportedGameVersions": [
     "2.8.0.2"
   ],
