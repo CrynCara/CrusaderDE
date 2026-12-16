@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1 (2026-12)
+
+Run the converter again after updating, ground and trees are enough: `convert.bat --only ground trees`. / Nach dem Update den
+Umwandler erneut ausführen, Boden und Bäume genügen: `convert.bat --only ground trees`.
+
+- No more thin dark lines along the tile edges of the mixed ground: the converter now continues the colour of the tiles into
+  their transparent edge pixels, which were black. / Keine feinen dunklen Linien mehr an den Kachelkanten des Mischbodens: Der
+  Umwandler setzt die Farbe der Kacheln jetzt in die durchsichtigen Randpixel fort, die bisher schwarz waren.
+
 ## 0.3.0 (2026-12)
 
 No need to run `convert.bat` again when updating from 0.2.0. / Beim Update von 0.2.0 muss `convert.bat` nicht erneut laufen.
