@@ -1,0 +1,414 @@
+{
+  "_info": "Functions for CrusaderDE.dll (MD5 c720717d140e1919230420a903a09362, SHC DE 2.8.0.2). rva = relative to the module, orig = expected original bytes, neu = new bytes, code = code cave. Field names in this file are German: beschreibung = description, standard = default, eingriffe = byte patches.",
+  "funktionen": [
+    { "name": "o_shfy_religion", "beschreibung": "Strongholdify: no popularity bonus from church (+25) and cathedral (+50).", "standard": false, "eingriffe": [], "se_werte": { "ChurchPopModifier": 0, "CathedralPopModifier": 0 } },
+    { "name": "o_shfy_resourcequantity", "beschreibung": "Strongholdify: production amount like Stronghold (Crusader gives a fixed +50 % in game mode 0x8574B90, function 0x18D940 = HD 0x530D70).", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_shfy_peasantspawnrate", "beschreibung": "Strongholdify: peasants appear at the campfire like in Stronghold (values from Firefly's Stronghold 1).", "standard": false, "eingriffe": [
+      { "rva": "0xD2CB6", "orig": "44 39 35 D3 1E 4A 08", "neu": "45 39 F6 90 90 90 90" },
+      { "rva": "0xD2CC5", "orig": "44 39 35 C4 1E 4A 08", "neu": "45 39 F6 90 90 90 90" }
+    ] },
+    { "name": "o_shfy_beer", "beschreibung": "Strongholdify: ale bonus like Stronghold (coverage <25/50/75/100 %: 0/25/50/100/100 instead of 0/50/100/150/200).", "standard": false, "eingriffe": [], "se_werte": { "AlePopModifierTierOne": 25, "AlePopModifierTierTwo": 50, "AlePopModifierTierThree": 100, "AlePopModifierTierFour": 100 } },
+    { "name": "ai_tethers", "beschreibung": "No ox tether spam (no automatic extra ox tether per quarry).", "standard": true, "eingriffe": [
+      { "rva": "0x513FC", "orig": "0F 85 11 01 00 00", "neu": "90 E9 11 01 00 00" }
+    ] },
+    { "name": "ai_demolish_eco", "beschreibung": "AI demolishes no buildings for money (covers all categories incl. fortifications).", "standard": true, "eingriffe": [
+      { "rva": "0x2D810", "orig": "40 55", "neu": "C3 90" }
+    ] },
+    { "name": "ai_demolish_walls", "beschreibung": "AI demolishes no fortifications for money.", "standard": true, "eingriffe": [
+      { "rva": "0x2D8FE", "orig": "0F B7 03 66 83 E8 18", "neu": "E9 B7 00 00 00 90 90" }
+    ] },
+    { "name": "ai_demolish_trapped", "beschreibung": "AI keeps enclosed buildings.", "standard": false, "eingriffe": [
+      { "rva": "0x57495", "orig": "75 4F", "neu": "EB 4F" }
+    ] },
+    { "name": "ai_rebuild", "beschreibung": "Better rebuilding: the AI demolishes ruins, quarry platforms and engine spots that are in the way of its castle plan. Low damaged walls: ai_rebuild_walls.", "standard": true, "eingriffe": [], "hooks": [
+      { "rva": "0x5D055", "orig": "66 83 F9 21 0F 87 15 01 00 00 48 B8 38 00 10 C0 03 00 00 00 48 0F A3 C8 0F 83 01 01 00 00", "code": "66 83 F9 21 77 14 48 B8 38 00 10 C0 03 00 00 00 48 0F A3 C8 0F 82 @5D073 66 83 F9 15 0F 84 @5D073 66 83 F9 4F 0F 84 @5D073 66 83 F9 56 0F 84 @5D073 66 83 F9 57 0F 84 @5D073 66 83 F9 58 0F 84 @5D073 66 83 F9 59 0F 84 @5D073 66 83 F9 33 0F 84 @5D073 66 83 F9 35 0F 84 @5D073 66 83 F9 3B 0F 84 @5D073 E9 @5D174" }
+    ] },
+    { "name": "ai_rebuild_walls", "beschreibung": "Better wall rebuilding: the AI also rebuilds low damaged walls (height from 1 instead of 12). Until 0.22.0 part of ai_rebuild.", "standard": true, "eingriffe": [
+      { "rva": "0x77D4C", "orig": "0C", "neu": "01" }
+    ] },
+    { "name": "ai_access", "beschreibung": "AI keeps inaccessible buildings.", "standard": true, "eingriffe": [
+      { "rva": "0xC8FD9", "orig": "75 06", "neu": "EB 06" }
+    ] },
+    { "name": "ai_towerengines", "beschreibung": "AI uses up to 10 instead of 5 spots per defence engine type (mangonel, ballista, trebuchet, fire ballista), also after loading. Since 0.21.2 the spots 6–10 have own states saved in the savegame (before, the 6th+ fire ballista overwrote other AI values).", "standard": true, "eingriffe": [], "hooks": [
+      { "rva": "0x2AEE4", "orig": "E8 57 EC FF FF", "code": "48 8B 05 %TGBAU 48 85 C0 74 07 FF D0 E9 @2AEE9 E8 @29B40 E9 @2AEE9" },
+      { "rva": "0xA678D", "orig": "E8 1E A6 F9 FF", "code": "48 8B 05 %TGZELT 48 85 C0 74 07 FF D0 E9 @A6792 E8 @40DB0 E9 @A6792" },
+      { "rva": "0xA95AC", "orig": "E8 FF 77 F9 FF", "code": "48 8B 05 %TGZELT 48 85 C0 74 07 FF D0 E9 @A95B1 E8 @40DB0 E9 @A95B1" }
+    ] },
+    { "name": "ai_recruitstate_initialtimer", "beschreibung": "AI starts recruiting after 15 s instead of 6 min (game-time threshold 4800 → 200; 800 = 1 minute).", "standard": true, "eingriffe": [
+      { "rva": "0x2F2CB", "orig": "C0 12 00 00", "neu": "C8 00 00 00" }
+    ] },
+    { "name": "o_firecooldown", "beschreibung": "Cooldown after a fire 2000 → 4000 (a building does not catch fire again as soon).", "standard": false, "eingriffe": [
+      { "rva": "0xC3CA9", "orig": "D0 07 00 00", "neu": "A0 0F 00 00" }
+    ] },
+    { "name": "ai_housing_delete", "beschreibung": "UCP delete_housing: AI demolishes no hovels.", "standard": false, "eingriffe": [
+      { "rva": "0x3B1F3", "orig": "74 6E", "neu": "EB 6E" }
+    ] },
+    { "name": "ai_assaultswitch", "beschreibung": "AI does not switch target during a running attack (DE's own target holder applied only to target-choice kinds 0/1).", "standard": true, "eingriffe": [
+      { "rva": "0x2F771", "orig": "77 2B", "neu": "90 90" }
+    ] },
+    { "name": "ai_resources_rebuy_flour", "beschreibung": "AI restocks flour after 2 instead of 36 time units (1/12 month) without stock.", "standard": true, "eingriffe": [
+      { "rva": "0x2ADEB", "orig": "24", "neu": "02" }
+    ] },
+    { "name": "ai_housing_build", "beschreibung": "UCP build_housing: AI builds hovels as soon as fewer than 5 places are free (minimum capacity 12 dropped as in UCP). Not together with ai_housing_campfire.", "standard": false, "eingriffe": [
+    ], "hooks": [
+      { "rva": "0x414BE", "orig": "83 F8 0C 7E 30", "code": "83 E8 05 39 84 11 40 0D 13 00 0F 8F @414F3 E9 @414ED" }
+    ] },
+    { "name": "ai_housing_campfire", "beschreibung": "UCP campfire_housing: AI builds hovels while fewer than 8 peasants wait at the campfire. Not together with ai_housing_build.", "standard": false, "eingriffe": [
+      { "rva": "0x414D3", "orig": "05", "neu": "08" },
+      { "rva": "0x414D6", "orig": "83 BC", "neu": "EB 1B" }
+    ] },
+    { "name": "ai_resources_rebuy_iron", "beschreibung": "Same for iron (UCP ai_noiron_maxtime).", "standard": false, "eingriffe": [
+      { "rva": "0x2ADC9", "orig": "24", "neu": "02" }
+    ] },
+    { "name": "ai_resources_rebuy_wood", "beschreibung": "Same for wood (UCP ai_nowood_maxtime).", "standard": false, "eingriffe": [
+      { "rva": "0x2ADA7", "orig": "24", "neu": "02" }
+    ] },
+    { "name": "o_increase_path_update_tick_rate", "beschreibung": "UCP: paths are re-checked every 50 instead of 200 ticks – units notice sooner that a destroyed gate/tower opened the way.", "standard": false, "eingriffe": [
+      { "rva": "0xE4A09", "orig": "C8", "neu": "32" }
+    ] },
+    { "name": "ai_defense", "beschreibung": "UCP ai_defense: AI replaces missing wall defenders even while enough patrols live (DE counts groups 1 and 4 together in +0x379DEB8).", "standard": false, "eingriffe": [
+    ], "hooks": [
+      { "rva": "0x1837DD", "orig": "48 69 CF 3C 58 00 00", "code": "50 48 8D 05 %WALL 48 69 CF 3C 58 00 00 42 83 BC 31 B8 DE 79 03 00 75 07 C7 04 B8 00 00 00 00 66 41 83 BB 82 0A 00 00 01 75 03 FF 04 B8 58 E9 @1837E4" },
+      { "rva": "0x40C9F", "orig": "8B 84 28 84 01 00 00", "code": "8B 84 28 84 01 00 00 51 8B 8C 16 B8 DE 79 03 85 C9 74 0D 01 C8 48 8D 0D %WALL 42 2B 04 B1 59 E9 @40CA6" }
+    ] },
+    { "name": "ai_nosleep", "beschreibung": "AI does not put processing workshops to sleep when raw materials are missing.", "standard": true, "eingriffe": [
+    ], "hooks": [
+      { "rva": "0x2AE27", "orig": "4C 8B 74 24 28", "code": "42 C6 84 33 57 0D 13 00 00 42 C6 84 33 59 0D 13 00 00 42 C6 84 33 5A 0D 13 00 00 42 C6 84 33 60 0D 13 00 00 42 C6 84 33 61 0D 13 00 00 42 C6 84 33 62 0D 13 00 00 42 C6 84 33 63 0D 13 00 00 42 C6 84 33 64 0D 13 00 00 42 C6 84 33 65 0D 13 00 00 42 C6 84 33 66 0D 13 00 00 42 C6 84 33 6A 0D 13 00 00" }
+    ] },
+    { "name": "ai_siege_scatter", "beschreibung": "AI catapults/trebuchets hit better (half the scatter, catapult centred on the target first). Own rewrite.", "standard": false, "eingriffe": [],
+      "hooks": [
+      { "rva": "0x1974FD", "orig": "41 83 FB 08 7D 08", "code": "FF 05 %SCATALL 0F B7 85 E6 06 00 00 83 E8 27 83 F8 01 77 45 48 0F BF 8D EE 06 00 00 8D 51 FF 83 FA 07 77 35 48 8D 15 @0 83 BC 8A 44 4C 57 08 00 7E 24 FF 05 %SCATTER 85 C0 75 04 41 83 C2 20 44 89 D0 99 29 D0 D1 F8 41 89 C2 44 89 C8 99 29 D0 D1 F8 41 89 C1 41 83 FB 08 0F 8D @19750B E9 @197503" }
+    ] },
+    { "name": "ai_siege_drop_destroyed", "beschreibung": "UCP3 Improved Siegeengines (ruins): an AI engine with a building target (kind 9) drops it once the building no longer stands.", "standard": false, "eingriffe": [
+    ], "hooks": [
+      { "rva": "0x18FCC6", "orig": "39 84 3A E4 CC 4C 06 0F 85 BB 00 00 00", "code": "39 84 3A E4 CC 4C 06 0F 85 @18FD8E 66 83 BC 3A DC CC 4C 06 02 0F 84 @18FCD3 FF 05 %DROP E9 @18FD8E" }
+    ] },
+    { "name": "o_siege_tower_dock", "beschreibung": "UCP3 Improved Siegeengines (docking), own implementation: if findFreeTileNearby 0x181E30 (= HD 0x5371F0) finds no place, the tower docks with its corner at a diagonal wall or follows the wall up to [SiegeTowers] WallSteps tiles. Since 0.21.1 the transition tower → wall also works over the corner. All towers.", "standard": false, "eingriffe": [
+    ], "hooks": [
+      { "rva": "0x181E30", "orig": "48 89 5C 24 08 55 56 57 41 54 41 55 41 56", "code": "53 56 57 48 83 EC 30 48 89 CB 89 D6 44 89 C7 E8 22 00 00 00 85 C0 75 16 48 8B 05 %TURMFN 48 85 C0 74 0A 48 89 D9 89 F2 41 89 F8 FF D0 48 83 C4 30 5F 5E 5B C3" },
+      { "rva": "0xE0777", "orig": "48 63 C2 48 69 C8 2C 03 00 00", "code": "52 41 52 48 83 EC 28 48 8B 05 %TURMBITS 48 85 C0 74 04 8B CA FF D0 48 83 C4 28 41 5A 5A" }
+    ] },
+    { "name": "ai_siege_tower_walls", "beschreibung": "UCP3 Improved Siegeengines (tower orders), own implementation: a manned AI tower without wall order searches every 2 s the nearest wall of the besieged player (else any enemy) within SearchRange, probes up to Probes spots and drives there; no progress for 30 s → wall blocked 2 min. Without a wall it drives with the army (FollowArmy). No orders while the AI sounds retreat.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_repair_all_buildings", "beschreibung": "UCP3 Smarter Buildings, own implementation: 'Repair: … wood … gold' button in the building panel for every damaged own building without vanilla repair (not gates 45–48, towers 74–78). Single player only.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_firemen_spread", "beschreibung": "UCP3 Smarter Buildings, own implementation: firemen spread over several fires.", "standard": false, "eingriffe": [
+    ], "hooks": [
+      { "rva": "0xB8F40", "orig": "48 89 6C 24 10", "code": "48 8B 05 %FEUERFN 48 85 C0 74 02 FF E0" }
+    ] },
+    { "name": "o_recruit_stance", "beschreibung": "UCP3 Smarter Recruits (start stance), own implementation: new combat units of the player get [Recruits] RangedStance (Defensive) / MeleeStance (Aggressive) once. Plus a 'Start stance' button in barracks, mercenary post (STRUCT_CAMPGROUND), Bedouin camp, cathedral and engineer guild, cycling Hold → Defensive → Aggressive → as configured until the end of the game.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_ally_deliveries", "beschreibung": "UCP3 Ally Deliveries (idea Krarilotus), own implementation: 'Repeat: never/monthly/quarterly/yearly' button in the send-goods dialog; repeated deliveries with optional tax. Single player.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_player_keep_rotation", "beschreibung": "ucp2-legacy keep rotation, own implementation: at game start the player's keep faces the map centre like an AI keep instead of fixed 0xF; falls back to 0xF if the rotated footprint is rejected. Not in the editor.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_save_recyclebin", "beschreibung": "UCP3 Autosave (recycle bin part, MIT), own implementation: in the load/save dialog Del moves the selected save/map into RecycleBin (timestamp prefix), Ctrl+Z restores the last one, Ctrl+O opens Explorer at the file; final deletion after [RecycleBin] DaysUntilDelete (0 = never). Not in multiplayer lists.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_autosave_rotation", "beschreibung": "UCP3 Autosave (MIT), own implementation without game patch: every finished autosave* file is copied in turn to Autosave_Rotation_1..N ([Autosave] Count); the copies appear in the load dialog.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "ai_sortie_groups_protect", "beschreibung": "Game bug: the guard spots 5-8 of Arabian swordsmen use the same group slots (164-167) as the lord's bodyguard and the sorties. With this, those spots get no group and no guard orders; spots 1-4, 9 and 10 stay.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x2BD30", "orig": "49 0F BF 00 45 8B F9", "code": "81 BC 24 88 00 00 00 A0 00 00 00 75 27 49 83 FC 04 7C 21 49 83 FC 07 7F 1B FF C3 49 FF C4 49 83 C0 02 49 83 C3 04 4D 3B E5 0F 8C @2BD30 E9 @2BD8A 49 0F BF 00 45 8B F9 E9 @2BD37" },
+      { "rva": "0x3DF89", "orig": "48 8D 04 11 49 0F BF B4 43 60 34 13 00", "code": "8D 81 5C FF FF FF 83 F8 03 77 07 FF C7 E9 @3E035 48 8D 04 11 49 0F BF B4 43 60 34 13 00 E9 @3DF96" }
+    ] },
+    { "name": "ai_idle_attackers", "beschreibung": "AI melee troops that stand around during a storm get a wall or building they can reach: attack diggers when the enemy has no moat, groups whose walls can only be climbed by some, groups without a military target, patrols with a blocked waypoint. Archers, ladder carriers, engineers and the reserve are left alone.", "standard": false, "eingriffe": [] },
+    { "name": "ai_ladder_retry", "beschreibung": "AI ladder carriers without an order try again every 10 seconds during the storm (the game sends them only once, at its start).", "standard": false, "eingriffe": [] },
+    { "name": "ai_moat_repair", "beschreibung": "The AI digs its own moat again where an enemy filled it in, once the castle has been quiet for a while ([MoatRepair] QuietSeconds). The game then recruits moat diggers up to the lord's quota by itself, so fallen diggers are replaced too. Only lords with moat diggers.", "standard": false, "eingriffe": [] },
+    { "name": "ai_breach_orders", "beschreibung": "After the breach: if the first attack group finds no path to the lord (0x11B520 = 0), vanilla 0x3B450 cancels all groups and the army stands. Here that group loots buildings like the others, then the next group is tried.", "standard": false, "eingriffe": [
+      { "rva": "0x3B7F3", "orig": "33 C0", "neu": "EB 1C" },
+      { "rva": "0x3B7F7", "orig": "41 BE 01 00 00 00", "neu": "41 89 EE 90 90 90" }
+    ], "hooks": [
+      { "rva": "0x3B811", "orig": "CC CC CC CC CC", "code": "48 69 F3 88 06 00 00 4C 8B 94 24 C0 00 00 00 E9 @3B67C" }
+    ] },
+    { "name": "ai_target_choice", "beschreibung": "aic-tactics (schema only), own implementation: enemy choice per AI (AttackTargetPolicy: Inherit, LowestPopulation, FewestTroops, LowestCombatPower, Random, LastAggressor; UntilDefeated), attack/raid only after provocation (AttackActivation, ThreatPower, CombatTicks, LossPower, WindowTicks), raid enemy (RaidEnemyScope), RaidMinGroupSize. Running counters (KiAngriffDE) and ally help stay untouched.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x2B012", "orig": "E8 59 46 00 00", "code": "E8 @2F670 50 48 83 EC 28 48 8B 05 %ZIELFN 48 85 C0 0F 84 04 00 00 00 89 F9 FF D0 48 83 C4 28 58 E9 @2B017" },
+      { "rva": "0x3C380", "orig": "E8 6B 3B FF FF", "code": "E8 @2FEF0 85 C0 0F 84 @3C385 48 83 EC 20 48 8B 05 %STARTFN 48 85 C0 0F 84 09 00 00 00 89 D9 FF D0 E9 05 00 00 00 B8 01 00 00 00 48 83 C4 20 E9 @3C385" },
+      { "rva": "0x3E37A", "orig": "E8 91 E8 FE FF", "code": "E8 @2CC10 44 89 E9 89 C2 48 83 EC 20 48 8B 05 %RAUBFN 48 85 C0 0F 84 07 00 00 00 FF D0 E9 02 00 00 00 89 D0 48 83 C4 20 E9 @3E37F" }
+    ] },
+    { "name": "ai_wall_assault", "beschreibung": "aic-tactics (guide only), per AI in aictactics: BuildingParts N = in the wall storm, of every 6+N target choices 4 walls, 2 towers/gates, N buildings; after the breach all groups except the backup go to the lord; CrossFords = AI distances over fords. ai_breach_orders recommended.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x122D56", "orig": "E8 C5 E8 FE FF", "code": "48 8B 05 %WAHLFN 48 85 C0 74 0A 45 31 C0 FF D0 E9 @122D5B E8 @111620 E9 @122D5B" },
+      { "rva": "0x122D60", "orig": "E8 CB E5 FE FF", "code": "48 8B 05 %WAHLFN 48 85 C0 74 0D 41 B8 01 00 00 00 FF D0 E9 @122D65 E8 @111330 E9 @122D65" },
+      { "rva": "0x3B5D9", "orig": "85 ED 74 12 4D 85 ED", "code": "48 8B 44 24 58 0F A3 05 %LORDMASKE 0F 82 @3B5EF 85 ED 0F 84 @3B5EF 4D 85 ED E9 @3B5E0" },
+      { "rva": "0xD9438", "orig": "41 F7 84 B8 B0 71 8F 04 31 00 10 00", "code": "0F A3 35 %FURTMASKE 73 24 41 8B 84 B8 B0 71 8F 04 A8 31 0F 85 @D9444 25 00 00 30 00 3D 00 00 10 00 0F 94 C0 84 C0 E9 @D9444 41 F7 84 B8 B0 71 8F 04 31 00 10 00 E9 @D9444" }
+    ] },
+    { "name": "ai_recruit_policy", "beschreibung": "aic-tactics (guide only), per AI in aictactics: RecruitPolicy WeightedRoles with RecruitProbDef/Raid/Attack/Sortie Default/Weak/Strong, RecruitConditions, RecruitInitialDefenseMonths, DefRecruitComposition PreserveSlots.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x2AEB2", "orig": "E8 79 55 01 00", "code": "0F A3 15 %AUSFMASKE 0F 82 @2AEB7 E8 @40430 E9 @2AEB7" },
+      { "rva": "0x2AEBC", "orig": "E8 6F 53 01 00", "code": "0F A3 15 %AUSFMASKE 0F 82 @2AEC1 E8 @40230 E9 @2AEC1" }
+    ] },
+    { "name": "ai_siege_harass_together", "beschreibung": "aic-tactics CoordinatedSiegeHarassment (guide only), stage 1: AI catapults and fire ballistae (role 21) wait until SiegeHarassMinEngines are ready and leave together. Since 0.21.3 the waiting/firing spot counts from the outermost wall instead of the keep.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "ai_rally_distance", "beschreibung": "aic-tactics DefenceDistances (guide only): AI army gathers outside the range of manned walls and towers of the target castle.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x3BDD2", "orig": "E8 79 14 FF FF", "code": "48 8B 05 %SAMMELFN 48 85 C0 74 07 FF D0 E9 @3BDD7 E8 @2D250 E9 @3BDD7" }
+    ] },
+    { "name": "ai_raid_targets", "beschreibung": "aic-tactics (schema only), per AI: RaidTargetPolicy (NearestReachable/Opportunistic/RandomNearby), RaidFocus (Food/Industry/HighValue), RaidRiskTolerance, RaidGroupCount.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "ai_lord_hunt", "beschreibung": "aic-tactics LordHunt (guide only), against humans only: if the lord hides in an ally's castle, the AI attacks it (LordHuntRetarget); a share of troops hunts the reachable lord (LordHuntShare); the castle counts as open only when a unit reaches the lord or he stands on a keep. Further: LordHuntSplitShare, LordHuntSiege, LordHuntBreachBuildings.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x3C698", "orig": "E8 C3 2C 09 00", "code": "E8 @CF360 0F A3 1D %LORDZU 0F 83 @3C69D 31 C0 E9 @3C69D" },
+      { "rva": "0x3C79B", "orig": "E8 C0 2B 09 00", "code": "E8 @CF360 0F A3 1D %LORDZU 0F 83 @3C7A0 31 C0 E9 @3C7A0" },
+      { "rva": "0x3C7B1", "orig": "E8 4A 2C 09 00", "code": "E8 @CF400 0F A3 1D %LORDZU 0F 83 @3C7B6 31 C0 E9 @3C7B6" },
+      { "rva": "0x3C81F", "orig": "E8 3C 2B 09 00", "code": "E8 @CF360 0F A3 1D %LORDZU 0F 83 @3C824 31 C0 E9 @3C824" },
+      { "rva": "0x3C839", "orig": "E8 C2 2B 09 00", "code": "E8 @CF400 0F A3 1D %LORDZU 0F 83 @3C83E 31 C0 E9 @3C83E" },
+      { "rva": "0x3C805", "orig": "E8 46 EC FF FF", "code": "0F A3 1D %LORDZU 72 0A E8 @3B450 E9 @3C80A 31 C0 E9 @3C80A" }
+    ] },
+    { "name": "ai_siege_tent_retry", "beschreibung": "aic-tactics SafeSiegePlacement (guide only): if an AI siege tent finds no place or is rejected, the builders look for a new one up to three times (placement check like xCara_RaidTentSpawningFixDE).", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x2B275", "orig": "E8 56 82 0E 00", "code": "89 15 %ZTRUPP 44 89 05 %ZKENNUNG E8 @1134D0 85 C0 0F 85 @2B27A 48 83 EC 20 48 8B 05 %ZVERSUCHFN 48 85 C0 0F 84 16 00 00 00 8B 0D %ZTRUPP 8B 15 %ZKENNUNG 44 8B 84 24 88 00 00 00 FF D0 48 83 C4 20 E9 @2B27A" }
+    ] },
+    { "name": "o_worker_unstuck", "beschreibung": "Store smarter-pathing: workers that endlessly find no path get free – in the break they pick another target or go to work; on the way to work they are replaced after WorkerTries failures.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x185FA8", "orig": "B8 28 00 00 00", "code": "48 8B 05 %WEGHAENGT 48 85 C0 74 04 89 D9 FF D0 B8 28 00 00 00 E9 @185FAD" },
+      { "rva": "0x185714", "orig": "41 8B 8C 3C D4 0A 00 00", "code": "48 8B 05 %WEGHAENGT 48 85 C0 74 04 89 D9 FF D0 41 8B 8C 3C D4 0A 00 00 E9 @18571C" }
+    ] },
+    { "name": "o_path_rebuild_limit", "beschreibung": "Store smarter-pathing: the full path-network rebuild after a failed path runs at most every [Paths] RebuildTicks ticks.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0xE1BFB", "orig": "E8 50 8E FF FF", "code": "48 8B 05 %WEGBREMSE 48 85 C0 74 0A FF D0 85 C0 0F 85 @E1BB4 48 89 D9 E8 @DAA50 E9 @E1C00" }
+    ] },
+    { "name": "u_assassins_resume", "beschreibung": "Store smarter-pathing (description only): assassins resume their order after a fight, even over a wall.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x196379", "orig": "66 44 89 B7 44 07 00 00", "code": "66 83 BF E6 06 00 00 49 75 2A 48 8B 05 %ASSZIEL 48 85 C0 74 1E 41 50 41 52 41 53 48 83 EC 28 89 F1 44 89 F2 41 89 E8 FF D0 48 83 C4 28 41 5B 41 5A 41 58 66 44 89 B7 44 07 00 00 E9 @196381" },
+      { "rva": "0x185EC9", "orig": "66 41 83 BC 3C E6 06 00 00 37", "code": "66 41 83 BC 3C E6 06 00 00 49 75 18 48 8B 05 %ASSWEITER 48 85 C0 74 0C 89 D9 FF D0 85 C0 0F 85 @185F6F 66 41 83 BC 3C E6 06 00 00 37 E9 @185ED3" }
+    ] },
+    { "name": "u_assassins_shortcut", "beschreibung": "Store smarter-pathing: assassins take the wall route on long walks (from [Paths] ClimbFromSteps) when it is at least ClimbSavingPercent % shorter.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0xF4ACF", "orig": "E8 BC 5A FE FF", "code": "48 8B 05 %ASSWEG 48 85 C0 74 07 FF D0 E9 @F4AD4 E8 @DA590 E9 @F4AD4" }
+    ] },
+    { "name": "o_projectile_target_bias", "beschreibung": "Store Custom Projectiles (target bias), own implementation: Prefer=<type>:<tiles> lowers an enemy's distance score by 8 per tile. Needs o_projectile_modifier; no effect on catapult/trebuchet.", "standard": false, "eingriffe": [
+    ], "hooks": [
+      { "rva": "0x18F49D", "orig": "48 8B 4C 24 60", "code": "48 8B 05 %GZIELTAB 48 85 C0 74 3B 4A 0F BF 8C 06 EE 06 00 00 83 F9 08 77 2D C1 E1 07 4A 0F BF 94 06 E6 06 00 00 83 FA 7F 77 1C 01 D1 C1 E1 07 41 83 F9 7F 77 11 44 01 C9 0F BF 0C 48 85 C9 74 06 29 CB 79 02 31 DB" }
+    ] },
+    { "name": "o_gatehouse_enemy_routes", "beschreibung": "UCP3 Gatehouse Fixes: troops never plan a path through an open enemy gate. Captured gates stay vanilla.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x18E455", "orig": "E8 D6 64 F6 FF", "code": "48 8B 05 %TORWEGFN 48 85 C0 74 07 FF D0 E9 @18E45A E8 @F4930 E9 @18E45A" },
+      { "rva": "0x196679", "orig": "E8 B2 E2 F5 FF", "code": "48 8B 05 %TORWEGFN 48 85 C0 74 07 FF D0 E9 @19667E E8 @F4930 E9 @19667E" }
+    ] },
+    { "name": "o_gatehouse_reachable_only", "beschreibung": "UCP3 Gatehouse Fixes: enemies on cut-off ground (plateau, behind water, walled in) no longer close a gate. Drawbridge gates stay vanilla, assassins always count.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_gatehouse_centred", "beschreibung": "UCP3 Gatehouse Fixes: the closing distance is measured from the gatehouse centre instead of its corner.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_recruit_run", "beschreibung": "UCP3 Smarter Recruits (recruits run): recruits with stance Aggressive run to the rally point (archer, spear, mace, knight, monk; Arab bow, slinger, slave already do). Needs a start stance (o_recruit_stance).", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x18411A", "orig": "48 63 C2 48 69 C8 90 04 00 00", "code": "48 63 C2 48 69 C8 90 04 00 00 66 83 BC 19 18 09 00 00 69 75 63 66 83 BC 19 16 09 00 00 00 7E 58 0F BF 84 19 E6 06 00 00 83 E8 16 83 F8 0F 77 48 41 B8 55 80 00 00 41 0F A3 C0 73 3C 48 0F BF 84 19 30 09 00 00 48 69 C0 88 06 00 00 66 83 BC 18 54 E9 4D 01 02 75 21 C7 84 19 60 06 00 00 81 00 00 00 66 83 BC 19 E6 06 00 00 1C 75 0B C7 84 19 88 06 00 00 08 00 00 00" }
+    ] },
+    { "name": "o_recruit_ranged_fight", "beschreibung": "UCP3 Smarter Recruits (ranged): the player's ranged recruits with stance Defensive/Aggressive stop and shoot on the way to the rally point, then continue; afterwards they still belong to the rally point.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "ai_attackwave", "beschreibung": "UCP2 'more active attacks' (description only): several AI attackers may attack the same wall piece; with ai_wall_assault attack rounds for all AIs (AttackWave, default 7).", "standard": false, "eingriffe": [
+      { "rva": "0x10ECC3", "orig": "75 63", "neu": "90 90" }
+    ], "hooks": [] },
+    { "name": "o_fast_placing", "beschreibung": "UCP2 continuous placing (description only): hold the left button and drag to place more killing pits, woodcutters, good/bad things, mills, water pots, bakeries, hovels. Pause in [FastPlacing].", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "ai_defender_behaviour", "beschreibung": "Behaviour part of aiv-troops-behaviour (guide only): start role of role-less AI troops (defend/dig) and movement of castle defenders between their AIV spots (hold/patrol) per troop type. Per AI InitialRole_<Type>, Movement_<Type> in aictactics, else [CastleDefenders].", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x29601", "orig": "E8 5A FD FF FF", "code": "4C 8B 1D %VROLLE 4D 85 DB 74 3E 0F BF 43 F8 83 F8 7F 77 35 45 89 F0 41 C1 E0 07 44 01 C0 41 0F B6 04 03 3C 01 75 0A E8 @291F0 E9 @29612 3C 02 75 14 66 83 BB D8 02 00 00 00 74 0A E8 @29360 E9 @29612 E8 @29360 E9 @29612" },
+      { "rva": "0x2960D", "orig": "E8 DE FB FF FF", "code": "4C 8B 1D %VROLLE 4D 85 DB 74 3E 0F BF 43 F8 83 F8 7F 77 35 45 89 F0 41 C1 E0 07 44 01 C0 41 0F B6 04 03 3C 01 75 0A E8 @291F0 E9 @29612 3C 02 75 14 66 83 BB D8 02 00 00 00 74 0A E8 @29360 E9 @29612 E8 @291F0 E9 @29612" },
+      { "rva": "0x3DADD", "orig": "E8 6E 0D 00 00", "code": "4C 8B 1D %VBEWEG 4D 85 DB 74 34 44 89 E0 C1 E0 05 44 01 C0 41 80 3C 03 02 75 24 41 89 D2 44 89 E0 48 69 C0 3C 58 00 00 4C 8D 1D @379D924 41 8B 04 03 44 01 C8 99 F7 FD 41 89 D1 44 89 D2 E8 @3E850 E9 @3DAE2" },
+      { "rva": "0x3DFDC", "orig": "E8 6F 08 00 00", "code": "4C 8B 1D %VBEWEG 4D 85 DB 74 37 8B 44 24 78 C1 E0 05 44 01 C0 41 80 3C 03 02 75 26 41 89 D2 8B 44 24 78 48 69 C0 3C 58 00 00 4C 8D 1D @379D924 41 8B 04 03 44 01 C8 99 41 F7 FD 41 89 D1 44 89 D2 E8 @3E850 E9 @3DFE1" },
+      { "rva": "0x3DCB0", "orig": "E8 9B 0B 00 00", "code": "4C 8B 1D %VBEWEG 4D 85 DB 74 14 8B 44 24 38 C1 E0 05 44 01 C0 41 80 3C 03 01 75 03 41 89 F1 E8 @3E850 E9 @3DCB5" }
+    ] },
+    { "name": "ai_running_units", "beschreibung": "running-units (guide only): macemen, spearmen, slingers and slaves run; per AI RunningUnits_<Type> in aictactics, else [RunningUnits]. Slaves have no running animation.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x184203", "orig": "41 0F BF 80 16 09 00 00", "code": "4C 8B 15 %LAUF 4D 85 D2 0F 84 B7 00 00 00 41 0F B7 80 E6 06 00 00 83 F8 7F 0F 87 A6 00 00 00 41 0F B7 88 EE 06 00 00 83 F9 08 0F 87 95 00 00 00 C1 E1 07 01 C1 41 0F B6 04 0A 85 C0 0F 84 83 00 00 00 66 41 83 B8 16 09 00 00 00 7C 78 83 F8 02 74 51 66 41 83 B8 E6 08 00 00 00 75 68 66 41 83 B8 14 09 00 00 00 7F 5D 41 8B 88 60 06 00 00 81 F9 81 00 00 00 74 15 83 F9 01 75 49 83 F8 03 74 0B 41 C7 80 60 06 00 00 81 00 00 00 66 41 83 B8 16 09 00 00 00 75 2E 66 41 C7 80 16 09 00 00 01 00 EB 22 66 41 C7 80 16 09 00 00 00 00 41 81 B8 60 06 00 00 81 00 00 00 75 0B 41 C7 80 60 06 00 00 01 00 00 00" }
+    ] },
+    { "name": "o_wall_flow", "beschreibung": "UCP3 Smarter Walls (flow around obstacles), needs o_wall_any_angle: a building, rock, tree or intact wall on the line is walked around (FlowAroundTrees, FlowAroundWalls). Same in multiplayer.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_wall_repair_only", "beschreibung": "UCP3 Smarter Walls (repair only), needs o_wall_any_angle: a wall drag starting on an own damaged wall repairs only damaged wall tiles.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x941D8", "orig": "66 89 44 24 30", "code": "4C 8B 15 %MREPFN 4D 85 D2 74 19 50 51 52 41 50 41 51 48 83 EC 28 41 FF D2 48 83 C4 28 41 59 41 58 5A 59 58" }
+    ] },
+    { "name": "o_crenel_heights", "beschreibung": "UCP3 Smarter Walls (crenel height): a new or repaired crenel becomes 8 higher than the highest wall next to it (stairs: upper three steps high crenel). Player wall drag only, not in the editor.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x6F4E7", "orig": "41 8B C6 43 00 8C 2C A0 E5 D7 00", "code": "48 8B 05 %ZINNEFN 48 85 C0 74 39 41 50 51 48 83 EC 20 41 89 C9 44 89 E1 44 89 FA 45 89 F0 FF D0 48 83 C4 20 59 41 58 83 F8 FF 74 18 0F B6 C8 A9 00 00 01 00 74 0E C1 E8 08 83 E0 01 41 89 C0 44 89 44 24 5C" }
+    ] },
+    { "name": "o_wall_paths", "beschreibung": "UCP3 Smarter Walls (path parts): NoTowerOneWay, NoCrenelToTower, NoDiagonalStuck (see [WallPaths]). Same in multiplayer.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0xD8CA4", "orig": "48 8B 44 24 68", "code": "48 8B 05 %WEGEFN 48 85 C0 74 16 8B 4C 24 20 40 0F B6 D6 48 83 EC 20 FF D0 48 83 C4 20 40 0F B6 F0" }
+    ] },
+    { "name": "o_crenel_walkable", "beschreibung": "UCP3 Smarter Walls (crenels walkable), use with o_wall_paths: troops walk over raised crenels; who stays there moves to the next wall tile after WarteSekunden. Not included: ladders, towers and assassins directly at raised crenels.", "standard": false, "eingriffe": [
+      { "rva": "0xD8870", "orig": "72 66", "neu": "90 90" },
+      { "rva": "0xD8A03", "orig": "73 0D", "neu": "EB 0D" }
+    ], "hooks": [] },
+    { "name": "o_outpost_jobs", "beschreibung": "UCP3 Outpost Control (wave tasks), own implementation: outpost waves split by troop type into groups (fill moat, break wall, fire, flank, hunt lord, firing position, escort, round the castle), pick the next enemy when the target lord is dead, optionally join the AI army (JoinAi). Needs o_outpost_control.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0xACD7E", "orig": "E8 2D 15 F8 FF", "code": "E8 @2E2B0 48 8B 05 %OPSTARTFN 48 85 C0 74 0A 89 E9 8B 15 @8F9BE4 FF D0 E9 @ACD83" },
+      { "rva": "0x30B61", "orig": "E8 BA FA FF FF", "code": "48 8B 05 %OPLENKFN 48 85 C0 74 08 89 D1 FF D0 85 C0 75 0C 48 0F BF 13 48 89 E9 E8 @30620 E9 @30B66" }
+    ] },
+    { "name": "o_outpost_wall_guards", "beschreibung": "UCP3 Outpost Control: foot troops defending an outpost go onto free, reachable walls, towers and gatehouses of the owner within [Outposts] WallRadius.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_shift_waypoints", "beschreibung": "UCP3 Attack Move (fix shift-click waypoints): DE does not reset the point counter 0x7CC6740 at the route end, so the next shift-click replays the old route.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x8FCF4", "orig": "8B 0D 42 6A C3 07", "code": "48 8B 05 %WEGPFN 48 85 C0 74 0A 48 83 EC 20 FF D0 48 83 C4 20 8B 0D @7CC673C E9 @8FCFA" }
+    ] },
+    { "name": "o_unique_preview", "beschreibung": "UCP3 Interface Fixes: after placing a market, barracks, mercenary post, Bedouin camp, engineer or tunneler guild the build tool is dropped.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x92224", "orig": "8B 05 32 B2 01 06", "code": "8B 05 @60AD45C 8D 48 B3 83 F9 0C 77 0F BA 05 1E 00 00 0F A3 CA 73 05 E9 @92287 E9 @9222A" }
+    ] },
+    { "name": "o_shop_autoclick", "beschreibung": "Idea like the UCP 'Auto Clicker' module (description only): after a shift-click on buy, sell or a recruit button the click repeats while shift is held and the mouse stays on the button.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_editor_counts", "beschreibung": "Small text box with plants, rocks, units+animals, herds+troops and buildings against the game limits, plus per plant/animal kind. Ctrl+Shift+I toggles. Read-only.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_editor_plants", "beschreibung": "Ctrl+Shift+B tree growth (as game, by brush size, random, felled, felled random), +A tree kind (as chosen, apple, random), +S mixed shrub colours; [Editor] FelledTrunks.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_editor_herds", "beschreibung": "Ctrl+Shift+H: herd size by brush size (2 × brush − 1 animals).", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x11E415", "orig": "8B 74 24 40 42 8D 04 E5 00 00 00 00", "code": "8B 05 %HERDE 85 C0 0F 45 D8" }
+    ] },
+    { "name": "o_editor_eraser", "beschreibung": "Ctrl+Shift+R: the eraser removes everything or only animals, units, buildings and walls, plants or rocks. ('buildings only' limited: the game's eraser does not delete the test hovel either.) U124 (0.21.3): animals, units, rocks and plants filters correct; the hovel stays in every mode.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x62BA3", "orig": "4C 0F BF 84 7B 60 F2 A6 00", "code": "4C 0F BF 84 7B 60 F2 A6 00 8B 05 %RADMASKE 41 81 F8 A0 0F 00 00 7C 02 D1 E8 A8 01 74 03 45 33 C0 E9 @62BAC" },
+      { "rva": "0x62C6F", "orig": "44 89 BC 24 A0 00 00 00 8B F5", "code": "8B 05 %RADMASKE A8 04 74 05 E9 @62DFA 44 89 BC 24 A0 00 00 00 8B F5 E9 @62C79" },
+      { "rva": "0x62E75", "orig": "66 89 B4 11 E4 8A 7E 06", "code": "44 0F B7 84 11 E6 8A 7E 06 44 0F A3 05 %RADTYPEN 72 08 66 89 B4 11 E4 8A 7E 06 E9 @62E7D" }
+    ] },
+    { "name": "o_editor_autosave", "beschreibung": "UCP3 Autosave (editor part): a loaded or saved map is backed up every [Autosave] EditorMinutes as <name>_autosave.map when changed; the backup disappears after an own save. Own maps are never overwritten or deleted.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_tunnel_cave_in", "beschreibung": "UCP3 Improved Tunnelers (tunnel falls in from behind / ground back), own implementation: the tunnel collapses from target to entrance (CaveInSpeed tiles per tick), raised ground sinks exactly to base height, enemy economy buildings within CaveInRadius take CaveInDamage once.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x185240", "orig": "4C 8B DC 49 89 5B 18", "code": "48 8B 05 %EINFALLFN 48 85 C0 74 15 51 52 48 83 EC 28 89 D1 FF D0 48 83 C4 28 5A 59 85 C0 74 01 C3 4C 8B DC 49 89 5B 18 E9 @185247" }
+    ] },
+    { "name": "o_tunnel_under_town", "beschreibung": "UCP3 Improved Tunnelers (dig under the town), own implementation: the area search passes under ordinary buildings (never under keep, gates, towers, ruins); targets stay walls, gates 45–48, towers 74–78.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0xF16B7", "orig": "49 0F BF 84 17 50 AA B6 04", "code": "49 0F BF 84 17 50 AA B6 04 66 85 C0 0F 84 @F16E7 48 69 C8 2C 03 00 00 0F BF 8C 11 DE CC 4C 06 83 F9 28 0F 82 @F16E7 83 F9 32 0F 86 @F16C0 83 F9 3C 0F 84 @F16C0 83 F9 3D 0F 84 @F16C0 83 F9 47 0F 82 @F16E7 83 F9 4F 0F 86 @F16C0 83 F9 55 0F 82 @F16E7 83 F9 59 0F 86 @F16C0 E9 @F16E7" },
+      { "rva": "0xF15C9", "orig": "49 0F BF 84 10 50 AA B6 04", "code": "49 0F BF 84 10 50 AA B6 04 66 85 C0 0F 84 @F1626 48 69 C8 2C 03 00 00 0F BF 8C 11 DE CC 4C 06 83 E9 2D 83 F9 03 0F 86 @F15D2 83 E9 1D 83 F9 04 0F 86 @F15D2 E9 @F1626" }
+    ] },
+    { "name": "o_tunneler_attack_button", "beschreibung": "UCP3 Improved Tunnelers, own implementation: a selection of only tunnelers also gets the 'Attack here' button.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x906D3", "orig": "E8 D8 65 10 00", "code": "8B 05 %ANGRHIER 85 C0 0F 84 0D 00 00 00 31 C0 89 05 %ANGRHIER E9 @906D8 E8 @196CB0 E9 @906D8" }
+    ] },
+    { "name": "o_tunnel_stop_at_walls", "beschreibung": "UCP3 Improved Tunnelers (no tunnel under standing fortifications), own implementation: a digging tunnel (state 3) that reaches an enemy wall, gate or tower collapses there if its target is more than [Tunnels] StopDistance fields away.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_tunneler_unpickable", "beschreibung": "UCP3 Improved Tunnelers, own implementation: a human's tunnelers digging the entrance are deselected and removed from their troop.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_siege_tower_escort_order", "beschreibung": "Player button 'Escort tower' for selected foot troops: they follow the nearest own siege tower and go onto the wall after docking; press again to release. Needs o_siege_tower_escort; single player.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_trail_missions", "beschreibung": "UCP3 Custom Skirmish Trails (only the gaps of DE), own implementation: own trails (Trail Maker) get per mission a title, start gold per player, extra goods and troops from ucpde_missions.txt.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_recorder", "beschreibung": "Idea like UCP3 recorder (description only): records every single-player battle (lobby, seed, all player commands with tick, checksums) to Saves/Recordings and replays it ([Recorder] Replay, or Ctrl+Shift+F9 before the battle start). Own commands are blocked during replay, deviations are reported. Same game and mod state required. Direct plugin buttons are not recorded; no multiplayer.", "standard": false, "eingriffe": [
+      { "rva": "0xCE0A6", "orig": "75 1A", "neu": "EB 1A" }
+    ], "hooks": [
+      { "rva": "0x95146", "orig": "E8 45 35 F7 FF", "code": "48 8B 05 %RECLADE 48 85 C0 74 07 FF D0 E9 @9514B E8 @8690 E9 @9514B" },
+      { "rva": "0x1F7E9", "orig": "E8 F2 26 00 00", "code": "48 8B 05 %RECTAKT 48 85 C0 74 05 48 89 D9 FF D0 48 89 D9 E8 @21EE0 E9 @1F7EE" },
+      { "rva": "0x1F882", "orig": "48 0F BE 84 1F 00 0C 0B 00", "code": "48 8B 05 %RECBEF 48 85 C0 74 0A 48 8D 8C 1F F8 0B 0B 00 FF D0" },
+      { "rva": "0x239B4", "orig": "E8 97 CF FF FF", "code": "48 8B 05 %RECSPERR 48 85 C0 74 0C 89 F1 FF D0 85 C0 0F 85 @23BA2 48 89 D9 E8 @20950 E9 @239B9" }
+    ] },
+    { "name": "o_map_bans", "beschreibung": "Store scenario-settings-fix (description only): bans set in the map editor (troops, weapons, trade goods) also apply in skirmish and multiplayer, in addition to lobby bans; fletchers/pole turners switch to the allowed weapon; AI does not recruit banned troops ([MapBans] AiRespectsBans). Same setting for all in multiplayer.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x94B15", "orig": "E8 B6 3C F7 FF", "code": "48 83 EC 30 48 89 4C 24 20 48 89 54 24 28 48 8B 05 %KVVOR 48 85 C0 74 02 FF D0 48 8B 4C 24 20 48 8B 54 24 28 48 83 C4 30 E8 @87D0 E9 @94B1A" },
+      { "rva": "0x96E6E", "orig": "E8 9D 32 F7 FF", "code": "48 83 EC 40 48 89 4C 24 20 89 54 24 28 44 89 44 24 30 48 83 BD A8 00 00 00 00 75 0E 48 8B 05 %KVNACH 48 85 C0 74 02 FF D0 48 8B 4C 24 20 8B 54 24 28 44 8B 44 24 30 48 83 C4 40 E8 @A110 E9 @96E73" },
+      { "rva": "0x40B84", "orig": "85 FF 0F 84 DD 01 00 00", "code": "48 8B 05 %KVKI 48 85 C0 74 0F 83 FF 7F 77 0A 89 F9 80 3C 08 00 74 02 31 FF 85 FF 0F 84 @40D69 E9 @40B8C" }
+    ] },
+    { "name": "ai_keep_stores", "beschreibung": "Store worker-delivery-fix (AI part, own implementation): AI does not demolish granaries and armouries that are unreachable from the keep (also the cases ai_access misses).", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0xC8FD2", "orig": "E8 09 01 00 00", "code": "E8 @C90E0 85 C0 74 05 83 F8 02 75 13 0F B7 4B 02 83 F9 13 74 05 83 F9 0B 75 05 B8 01 00 00 00 E9 @C8FD7" }
+    ] },
+    { "name": "o_map_screenshot", "beschreibung": "UCP map-screenshot, own implementation: Ctrl+F11 saves the whole map as one PNG without UI ([MapScreenshot]). Single player, editor and pause; the game halts briefly, camera and zoom stay.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_weather", "beschreibung": "UCP map-weather, own implementation: rain, snow or dust over the map, display only ([Weather]). Speed follows the game speed; not in the editor.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "ai_storage_max", "beschreibung": "aic-tactics idea (own implementation): maximum stock per good per AI (MaxHops, MaxIron, MaxPitch, MaxBows, MaxCrossbows, MaxSpears, MaxPikes, MaxMaces, MaxSwords, MaxLeatherArmor, MaxMetalArmor in aictactics); above it the AI sells.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "ai_siege_screen", "beschreibung": "aic-tactics EngineApproach (guide only): AI siege guards (slots 190/191, AIC AttUnitSiegeDef, DE siege_reserve_*) spread over catapults/trebuchets/fire ballistae, melee in front, ranged SiegeScreenForward tiles behind; guard tents while no engine stands.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x3CC47", "orig": "E8 D4 E8 0D 00", "code": "41 50 41 51 41 52 41 53 50 51 52 48 83 EC 28 4C 8B 15 %SCHIRMFN 4D 85 D2 0F 84 1E 00 00 00 41 0F B7 C1 41 C1 E0 10 44 09 C0 41 89 C1 89 D1 44 89 E2 41 89 F8 41 FF D2 E9 02 00 00 00 31 C0 48 83 C4 28 89 44 24 10 5A 59 58 41 5B 41 5A 41 59 41 58 85 C0 0F 84 0A 00 00 00 44 0F BF C8 C1 F8 10 41 89 C0 E8 @11B520 E9 @3CC4C" }
+    ] },
+    { "name": "o_projectile_modifier", "beschreibung": "Store projectileModifier (stages 1–3), own implementation: per unit type swap ammunition, volleys (extra projectiles, deterministic offset), AI-only; fire interval in % (Reload, Standing, Moving, Tower, Wall, 0 = hold fire); cows (CowAmmo, CowVolley); ammo by target (AmmoByTarget). Ranges stay with SE/Tweaker. Rules in xcara.ucpde.projectiles.txt.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_ai_ally_goods", "beschreibung": "aic-tactics ally help (goods/gold), own implementation: an AI that cannot pay for a good on its wish list (+0x2A70, price 0xCEB10) gets it from a calm AI ally with surplus; a threatened poor AI gets gold. DE lets AIs ask only humans (0x300F0). Limits in [AiAllyGoods], per AI Ally* fields.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_ai_ally_relief", "beschreibung": "aic-tactics ally help (troops), own implementation: if an AI ally is threatened, an idle AI of the same team sets help mode 2 (DE sets it only when a human asks); the attack controller 0x3C2E0 then sends its army, mode 0 brings it home. Only its own entry is ended; KiAngriffDE's counter (mode 1) stays untouched. Per-AI fields AllyRelief*, AllyArmySharePercent.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_wall_over_workers", "beschreibung": "Store build-over-workers (walls), own implementation: DE removes own peasants/workers under a new wall; here they step aside first. Human players only.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_siege_tower_escort", "beschreibung": "UCP3 Improved Siegeengines (foot troops on towers), stage 1: ranged units (archers, crossbows, Arab bows, slingers) within [TowerEscort] Radius of a moving siege tower (type 58) of the same owner are bound (max MaxEscorts), follow it and walk onto the wall after docking. Default AI towers only (AiOnly); AI siege guards join (SiegeTowerCrew). Visible riding is impossible in DE.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_tunneler_stance", "beschreibung": "UCP3 Improved Tunnelers (stances), own implementation: troops made only of idle tunnelers (state 5/6) of a human attack the nearest enemy within RadiusDefensive/RadiusAggressive (vanilla 0x12E400 never searches enemies); defensive troops walk back.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_tunneler_protect", "beschreibung": "UCP3 Improved Tunnelers (diggers are left alone), own implementation: tunnelers in state 8 (digging entrance) or 109 (creating entrance) keep full hit points. All players.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_random_seed", "beschreibung": "UCP2 o_seed_modification, own implementation: logs the random seed of every mission; with [RandomSeed] Seed ≠ 0 sets it and rebuilds the random table at the first sim tick. For reproducible games/tests.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_tunnel_collapse_damage", "beschreibung": "UCP3 Improved Tunnelers (collapse damages instead of deleting), own implementation: damage [Tunnels] CollapseDamage via the game's damage path; gatehouses fall with their partner part, towers become ruins.", "standard": false, "eingriffe": [
+    ], "hooks": [
+      { "rva": "0x12F07B", "orig": "48 63 11 48 8D 2D 2B DB 39 06", "code": "48 8B 05 %TUNNELFN 48 85 C0 74 16 48 83 EC 20 FF D0 48 83 C4 20 48 8D 2D @64CCBB0 E9 @12F0B9 48 63 11 48 8D 2D @64CCBB0 E9 @12F085" }
+    ] },
+    { "name": "o_tunnel_targets", "beschreibung": "UCP3 Improved Tunnelers (better targets): the tunnel area search also queues gates 45–48 and towers 74–78 (vanilla only towers 74–76). Only together with o_tunnel_collapse_damage (else gatehouses are deleted without their partner). Also affects placing the tunnel site.", "standard": false, "eingriffe": [
+    ], "hooks": [
+      { "rva": "0xF16CC", "orig": "0F BF 84 11 DE CC 4C 06 83 E8 4A", "code": "0F BF 84 11 DE CC 4C 06 83 F8 2D 0F 82 @F176C 83 F8 30 0F 86 @F16E7 83 F8 4A 0F 82 @F176C 83 F8 4E 0F 86 @F16E7 E9 @F176C" }
+    ] },
+    { "name": "o_smooth_zoom", "beschreibung": "UCP3 Smooth Zoom, own implementation: mouse-wheel zoom towards the mouse, larger zoom level in game ([Zoom] MaxLevel), glide time. No simulation change.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_dairy_thin_scrub", "beschreibung": "UCP3 Smarter Buildings, own implementation: dairy farms may be built on thin scrub (every tile must still be fertile).", "standard": false, "eingriffe": [
+    ], "hooks": [
+      { "rva": "0x798B4", "orig": "83 7C 24 48 32 7D 20", "code": "66 83 BC 24 C0 00 00 00 49 0F 84 @798DB 83 7C 24 48 32 0F 8D @798DB E9 @798BB" }
+    ] },
+    { "name": "o_cows_stay", "beschreibung": "UCP3 Smarter Buildings, own implementation: cows no longer delete themselves when their dairy farm has no farmer.", "standard": false, "eingriffe": [
+      { "rva": "0x15884A", "orig": "74 56", "neu": "90 90" }
+    ], "hooks": [] },
+    { "name": "o_doors_relocate", "beschreibung": "UCP3 Smarter Buildings, own implementation: if the door of a standing building is built over, the game picks a new door; stage B also moves a door out of a walled-in pocket and moves stuck workers there.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_farm_soil_red", "beschreibung": "UCP3 Smarter Buildings, own implementation: in the placement preview of a farm, tiles without fertile soil are red. Display only.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_breach_no_build", "beschreibung": "UCP3 Improved Tunnelers (breach stays open), own implementation: where a tunneler collapsed, nothing can be built within [Tunnels] BreachRadius for BreachBlockSeconds (ruins, tunnels, campfire, siege engines excepted). Player and AI.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_rally_buttons", "beschreibung": "UCP3 Smarter Recruits (rally button): button row 'Rally point: 1 2 3 …' in barracks, mercenary post, Bedouin camp, guilds and cathedral; a click acts like the digit key, then click on the map. UI only.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_oil_amount", "beschreibung": "UCP3 Improved Siegeengines (oil amount), own implementation: poured oil strength [Oil] Strength (2–5 → 5/13/25/41 fields; vanilla 5).", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x993A3", "orig": "C7 44 24 20 05 00 00 00", "code": "8B 05 %OELST 85 C0 75 05 B8 05 00 00 00 89 44 24 20 E9 @993AB" }
+    ] },
+    { "name": "o_oil_building_damage", "beschreibung": "UCP3 Improved Siegeengines (oil damage), own implementation: buildings set on fire by oil also lose hit points, at most [Oil] DamagePercent per Window, never below 1. Walls, gates, towers, keep are never set on fire by the game and stay untouched.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x9C2BC", "orig": "E8 6F 8A 02 00", "code": "52 41 50 48 83 EC 20 E8 @C4D30 48 83 C4 20 41 58 5A 85 C0 74 1E 48 8B 05 %OELGEB 48 85 C0 74 12 89 D1 44 89 C2 45 89 F8 48 83 EC 20 FF D0 48 83 C4 20 E9 @9C2C1" },
+      { "rva": "0x9DDF6", "orig": "E8 35 6F 02 00", "code": "52 41 50 48 83 EC 20 E8 @C4D30 48 83 C4 20 41 58 5A 85 C0 74 1E 48 8B 05 %OELGEB 48 85 C0 74 12 89 D1 44 89 C2 41 89 D8 48 83 EC 20 FF D0 48 83 C4 20 E9 @9DDFB" }
+    ] },
+    { "name": "o_oil_ground_only", "beschreibung": "UCP3 Improved Siegeengines (oil on ground only), own implementation: an engineer pouring oil (state 0xA) at a wall/building gets the nearest free ground tile on the line as target, else he aborts (pot stays full). All players.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_siege_tent_range", "beschreibung": "UCP3 Improved Siegeengines, own implementation: for catapult (190) and trebuchet (191) tents, choose the free tent spot whose distance to the nearest enemy fortification lies between range − [SiegeTents] RangeBand and range.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x113822", "orig": "E8 69 7E FD FF", "code": "48 8B 05 %REICHFN 48 85 C0 74 1E 51 52 41 50 41 51 48 83 EC 20 89 D9 89 EA FF D0 48 83 C4 20 41 59 41 58 5A 59 85 C0 7F 05 E8 @EB690 E9 @113827" }
+    ] },
+    { "name": "o_editor_tools", "beschreibung": "UCP3 Map Editor Improvements (parts): Ctrl+Shift+F foam, +1…4 shrubs 1B–1E, +P gravel, +T stones (tools DE has in code but without a button); [Editor] LockMap locks the map on save.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_tannery_meat", "beschreibung": "UCP3 Smarter Buildings, own implementation: when a tanner stores cow hides, a deer carcass appears at the tannery door that hunters can collect (max [Tannery] CarcassesPerTannery).", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_wall_any_angle", "beschreibung": "UCP3 Smarter Walls (any angle): walls follow a Bresenham line instead of diagonal-then-straight. Wall and wooden wall only. Set the same for all players in multiplayer.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x6F854", "orig": "85 C9 74 28 45 3B F9 7C 0A 41 FF CF 41 FF CC", "code": "85 C9 75 08 85 C0 0F 84 @6F8B6 4C 8B 1D %WBRESFN 4D 85 DB 0F 84 9F 00 00 00 41 50 41 51 41 52 50 51 52 48 83 EC 30 44 89 F9 44 89 F2 4D 87 C8 C7 44 24 20 00 00 00 00 41 FF D3 48 83 C4 30 41 89 C3 5A 59 58 41 5A 41 59 41 58 41 83 FB FF 0F 84 64 00 00 00 41 0F B7 CB 41 C1 EB 10 44 89 D8 44 29 F0 6B C0 0C 48 98 41 89 CF 45 89 DE 48 8B 54 24 60 48 01 C2 48 89 54 24 60 45 89 FC 45 29 CC 44 89 64 24 44 44 89 CF 44 29 FF 89 7C 24 48 44 89 F3 44 29 C3 89 5C 24 4C 44 89 C5 44 29 F5 89 6C 24 50 44 89 BC 24 E0 00 00 00 44 89 B4 24 E8 00 00 00 E9 @6F8B6 85 C9 0F 84 @6F880 45 39 CF 0F 8C @6F867 41 FF CF 41 FF CC E9 @6F863" },
+      { "rva": "0x7A82C", "orig": "85 D2 0F 84 3F 01 00 00 41 3B F9 0F 8C 34 01 00 00", "code": "85 D2 75 08 85 C9 0F 84 @7A988 41 50 41 51 41 52 41 53 50 51 52 48 83 EC 28 48 8B 05 %WBRESFN 48 85 C0 0F 85 0A 00 00 00 B8 FF FF FF FF E9 14 00 00 00 89 F9 89 DA 45 89 C8 45 89 E1 C7 44 24 20 01 00 00 00 FF D0 48 83 C4 28 89 44 24 10 5A 59 58 41 5B 41 5A 41 59 41 58 83 F8 FF 0F 84 10 00 00 00 0F B7 F8 C1 E8 10 89 C3 4C 63 F8 E9 @7A988 85 D2 0F 84 @7A973 41 3B F9 0F 8C @7A971 E9 @7A83D" },
+      { "rva": "0x61466", "orig": "85 D2 0F 84 45 01 00 00 45 3B C3 0F 8C 39 01 00 00", "code": "85 D2 75 08 85 C0 0F 84 @615CA 41 50 41 51 41 52 41 53 50 51 52 48 83 EC 28 48 8B 05 %WBRESFN 48 85 C0 0F 85 0A 00 00 00 B8 FF FF FF FF E9 16 00 00 00 44 89 C1 44 89 D2 45 89 D8 41 89 E9 C7 44 24 20 02 00 00 00 FF D0 48 83 C4 28 89 44 24 10 5A 59 58 41 5B 41 5A 41 59 41 58 83 F8 FF 0F 84 12 00 00 00 44 0F B7 C0 C1 E8 10 41 89 C2 4C 63 C8 E9 @615CA 85 D2 0F 84 @615B3 45 3B C3 0F 8C @615B0 E9 @61477" }
+    ] },
+    { "name": "o_wall_repair_keep", "beschreibung": "UCP3 Smarter Walls: dragging a wall over a damaged crenel repairs the crenel; over a damaged stair restores the step height. Costs, units, path net as vanilla. KeepStairsLowWall (wooden wall) untested. AI walls (0x6CB20) unchanged.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x6F450", "orig": "43 80 BC 2C 80 29 FA 00 00", "code": "48 8B 05 %WALLFN 48 85 C0 74 46 43 80 BC 2C 80 29 FA 00 00 74 3B 66 83 FE 19 74 06 66 83 FE 2E 75 2F 51 52 41 50 41 51 41 52 41 53 48 83 EC 20 44 89 FA 45 89 F0 41 89 F9 FF D0 48 83 C4 20 41 5B 41 5A 41 59 41 58 5A 59 3C 01 74 12 3C 02 74 33 43 80 BC 2C 80 29 FA 00 00 E9 @6F459 31 FF 43 0F B6 84 2C C0 CA DC 00 43 88 84 2C A0 E5 D7 00 43 C6 84 2C 80 29 FA 00 00 FF 4C 24 40 E9 @6F4B7 88 E0 43 88 84 2C A0 E5 D7 00 43 C6 84 2C 80 29 FA 00 00 E9 @6F53D" }
+    ] },
+    { "name": "o_recruit_terrain_speed", "beschreibung": "UCP3 Smarter Recruits (terrain slows recruits): in rally state 0x69, 26 soldier type functions reset the step time +0x9A2 to +0x9A4 every tick and so erase the terrain brake (0x19B260). Also AI recruits.", "standard": false, "eingriffe": [
+      { "rva": "0x12E5E8", "orig": "66 42 89 84 1B A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x13FB77", "orig": "66 42 89 84 17 A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x141FEF", "orig": "66 42 89 84 2F A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x143951", "orig": "66 42 89 84 3B A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x1454B7", "orig": "66 42 89 84 1B A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x146EFB", "orig": "66 42 89 84 13 A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x148588", "orig": "66 42 89 84 2B A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x14956A", "orig": "66 42 89 84 2B A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x14A635", "orig": "66 42 89 84 23 A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x14B454", "orig": "66 42 89 84 16 A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x151310", "orig": "66 42 89 84 2B A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x178956", "orig": "66 42 89 84 1F A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x17B9C3", "orig": "66 42 89 84 13 A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x16807C", "orig": "66 42 89 84 1F A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x169F80", "orig": "66 42 89 84 23 A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x16B48F", "orig": "66 41 89 84 3C A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x16CF4E", "orig": "66 42 89 84 3B A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x16E6E9", "orig": "66 42 89 84 13 A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x16F731", "orig": "66 42 89 84 2B A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x1707E4", "orig": "66 42 89 84 27 A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x17337A", "orig": "66 42 89 84 2B A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x17430D", "orig": "66 42 89 84 2B A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x175400", "orig": "66 42 89 84 13 A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x176B5B", "orig": "66 42 89 84 3F A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x17A7B1", "orig": "66 42 89 84 2B A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" },
+      { "rva": "0x17D59C", "orig": "66 42 89 84 13 A2 09 00 00", "neu": "90 90 90 90 90 90 90 90 90" }
+    ], "hooks": [] },
+    { "name": "o_recruit_fight_through", "beschreibung": "UCP3 Smarter Recruits (fight through): own melee recruits on the way to the rally point (0x69) with stance Defensive/Aggressive check every 16 instead of 64/128 ticks for enemies and keep fighting on the way back.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_attack_move", "beschreibung": "UCP3 Attack Move (melee on routes): troops with a shift-click route and stance Defensive/Aggressive check every 16 ticks for enemies; the waypoint counter pauses during combat, afterwards the troop resumes the waypoint.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_outpost_control", "beschreibung": "UCP3 Outpost Control, own implementation. Stage 1 (all outposts): defender type per culture, defender count 1–8 and interval, wave interval without the 600 minimum, recruit interval, wave growth % ([Outposts], 0 = game). Stage 2: values per outpost in xcara.ucpde.outposts.txt, saved in map and savegame.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0xAC02D", "orig": "42 0F B7 84 0B DE CC 4C 06 B9 16 00 00 00", "code": "48 8B 05 %OPTYPFN 48 85 C0 74 2C 41 51 41 52 41 53 48 83 EC 28 42 0F B7 94 0B DE CC 4C 06 89 F1 FF D0 48 83 C4 28 41 5B 41 5A 41 59 85 C0 7E 07 89 C1 E9 @AC054 42 0F B7 84 0B DE CC 4C 06 B9 16 00 00 00 E9 @AC03B" },
+      { "rva": "0xAC51B", "orig": "66 42 FF 84 0A 14 CF 4C 06", "code": "48 8B 05 %OPABSTFN 48 85 C0 74 1A 52 41 51 48 83 EC 20 89 CA 8B 0D @8F9BE4 FF D0 48 83 C4 20 41 59 5A 89 C1 66 42 FF 84 0A 14 CF 4C 06 E9 @AC524" },
+      { "rva": "0xAC8D4", "orig": "43 0F BF 84 08 14 CF 4C 06 3B C2", "code": "48 8B 05 %OPEINZFN 48 85 C0 74 1A 41 50 41 51 48 83 EC 20 8B 0D @8F9BE4 FF D0 48 83 C4 20 41 59 41 58 89 C2 43 0F BF 84 08 14 CF 4C 06 3B C2 E9 @AC8DF" },
+      { "rva": "0xAC805", "orig": "66 43 89 84 38 16 CF 4C 06", "code": "4C 8B 1D %OPGROESSFN 4D 85 DB 74 1A 41 50 51 48 83 EC 20 0F BF D0 8B 0D @8F9BE4 41 FF D3 48 83 C4 20 59 41 58 66 43 89 84 38 16 CF 4C 06 E9 @AC80E" }
+    ] },
+    { "name": "o_horsearcher_rally_shoot", "beschreibung": "UCP3 Smarter Recruits: horse archers (type 74) shoot on the way to the rally point.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_gatehouse_ranged_damage", "beschreibung": "UCP3 Gatehouse Fixes: units on a large gatehouse (type 45) take [Gatehouse] RangedDamagePercent (50) of ranged damage.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_siege_tent_spots_free", "beschreibung": "UCP3 Improved Siegeengines, own implementation: used tent spots (state 3, never reset by the game) become free when their troop is gone, the 3×3 tiles are empty and no enemy is within [SiegeTents] EnemyDistance.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_siege_tent_engineers", "beschreibung": "UCP3 Improved Siegeengines, own implementation: missing engineers per AI tent are sent from idle engineers without troop within EngineerRadius; AI engineer troops without a tent are released after TruppFreigabeSekunden.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "o_blacksmith_maces", "beschreibung": "UCP3 Smarter Buildings (idea Monsterfish_), own implementation: a new blacksmith starts with maces instead of swords (once, only while nothing was produced; also pre-built castles). All players.", "standard": false, "eingriffe": [], "hooks": [] },
+    { "name": "ai_catapult_targets", "beschreibung": "UCP3 Improved Siegeengines (main part), own rewrite: AI catapults/trebuchets search the nearest enemy target all around within range; walls, towers, gatehouses before civil buildings, the besieged player before others ([Catapults] OtherEnemies). ShootOnTheWay (on): moving, manned engines with ammo stop and shoot when a target is in range.", "standard": false, "eingriffe": [],
+      "hooks": [
+      { "rva": "0x18FE13", "orig": "8B 05 77 4D 3E 08", "code": "4C 8B 1D %KATZ 4D 85 DB 0F 84 B2 00 00 00 41 81 FF 00 40 00 00 0F 83 A5 00 00 00 4C 89 F8 48 C1 E0 05 49 01 C3 41 8B 03 85 C0 0F 84 90 00 00 00 3B 83 F0 06 00 00 0F 85 84 00 00 00 8B 83 1C 07 00 00 41 3B 43 14 0F 85 74 00 00 00 49 63 43 04 85 C0 0F 8E 68 00 00 00 F7 84 87 B0 71 8F 04 00 05 00 10 0F 84 57 00 00 00 FF 05 %KATTREFFER 41 8B 4B 08 89 8F 8C D6 0A 06 41 8B 4B 0C 89 8F 90 D6 0A 06 89 87 94 D6 0A 06 41 8B 43 10 66 89 83 0C 09 00 00 2B 87 0C D4 0A 06 83 E0 07 66 89 83 AC 06 00 00 45 31 E4 44 88 A3 67 0A 00 00 66 44 89 A3 9C 09 00 00 BE 01 00 00 00 E9 @18FFB7 FF 05 %KATVANILLA 8B 05 @8574B90 E9 @18FE19" }
+    ] },
+    { "name": "ai_ox_tethers_dynamic", "beschreibung": "Own rewrite (idea gynt): every quarry gets its tether first, more by stone load; on losing a quarry, surplus tethers are demolished. Limits in [OxTethers], per AI AIOxTethers_* in aictactics.", "standard": false, "eingriffe": [],
+      "hooks": [
+      { "rva": "0x2DD30", "orig": "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18", "code": "48 8B 05 %OXT 48 85 C0 0F 84 AF 00 00 00 44 8D 52 FF 41 83 FA 07 0F 87 A1 00 00 00 4C 63 D2 46 8B 1C 90 45 85 DB 0F 84 91 00 00 00 44 8B 15 @64CCC04 44 3B 10 75 7F 45 85 DB 78 58 4C 63 D2 42 C7 04 90 FF FF FF FF 4D 69 D3 2C 03 00 00 48 8D 05 @64CCBB0 4C 01 D0 66 83 B8 2E 01 00 00 14 0F 85 56 00 00 00 66 39 90 32 01 00 00 0F 85 49 00 00 00 4C 63 D2 4D 69 D2 3C 58 00 00 48 8D 05 @379D8A4 46 89 1C 10 FF 05 %OXTTREFFER B8 01 00 00 00 C3 4C 63 D2 4D 69 D2 3C 58 00 00 48 8D 05 @379D8A4 42 C7 04 10 00 00 00 00 FF 05 %OXTTREFFER 31 C0 C3 FF 40 24 31 C0 C3 48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 E9 @2DD3F" },
+      { "rva": "0x51402", "orig": "44 8B 83 40 98 1B 00", "code": "4C 8D 05 %OXTSTART 48 63 C6 41 80 3C 00 00 0F 85 @51513 44 8B 83 40 98 1B 00 E9 @51409" }
+    ] },
+    { "name": "o_start_resources", "beschreibung": "Idea: UCP3 startResources (gynt): extra start goods for the local human player, from [StartResources] ExtraGoods_Player. Start troops: use the Crusader DE Tweaker.", "standard": false, "eingriffe": [
+    ] },
+    { "name": "ai_repair", "beschreibung": "UCP3 Smarter Buildings (AI repair), own rewrite: every [AiRepair] IntervalSeconds each AI repairs its most damaged building (from DamagePercent, not burning, no enemy within EnemyDistance) if gold > MinGold; missing wood/stone is bought (BuyMissing).", "standard": false, "eingriffe": [
+    ] },
+    { "name": "ai_improved_resource_purchase", "beschreibung": "Own rule: AI buys workshop resources by the number of consuming workshops N: stock < 0.5·N → wish amount 0.8·N. Wood: fletcher + pole turner; iron: blacksmith + armourer; flour: baker (halved with a mill); wheat: mill × 3 and hops: brewery (× 1.5 each); ale: inn only without brewery. Only from 200 gold. Replaces the old workshop restock and the three ai_resources_rebuy_* (they have no effect while this is on), and the wheat/hops minimum. Also applies to the intermediate goods of the xCara mods (wax, rawhide and every good registered later) through AiPurchases of xCara Core. Values in [BetterPurchase].", "standard": false, "eingriffe": [
+      { "rva": "0x2AD99", "orig": "0F 84 88 00 00 00", "neu": "E9 89 00 00 00 90" },
+      { "rva": "0x2A4D0", "orig": "43 89 84 08 54 16 13 00", "neu": "90 90 90 90 90 90 90 90" },
+      { "rva": "0x2A4F4", "orig": "43 89 84 08 3C 16 13 00", "neu": "90 90 90 90 90 90 90 90" }
+    ] },
+    { "name": "o_stable_rework", "beschreibung": "UCP3 idea 'Stable Rework': each knight returns his stable slot [Stable] ReleaseSeconds after recruiting, so a stable can supply more than 4 living knights (vanilla frees a horse only when the knight dies).", "standard": false, "eingriffe": [
+    ], "hooks": [
+    ] },
+    { "name": "ai_raid_tunnelers", "beschreibung": "UCP3 Improved Tunnelers (AI raids): tunnelers in harrasment_troops join a melee raid group; without a tunneler guild the AI continues with the next unit instead of aborting the recruitment pass. Only matters for lords with tunnelers (type 5) in their raid troops.", "standard": false, "eingriffe": [
+    ], "hooks": [
+      { "rva": "0x40BF3", "orig": "85 C0 0F 84 6E 01 00 00", "code": "85 C0 0F 85 @40BFB 83 FF 05 0F 85 @40D69 FF 05 %TUNNOGUILD E9 @40CE4" }
+    ] },
+    { "name": "o_moat_first_reservation", "beschreibung": "Store map-layer-fixes (rest): the moat choice 0x69D60 skipped entry 0 when reserving, so all diggers went to the first moat.", "standard": false, "eingriffe": [ { "rva": "0x69F33", "orig": "0F 8E 3C 02 00 00", "neu": "0F 8C 3C 02 00 00" } ], "hooks": [] },
+    { "name": "o_hunter_targeting", "beschreibung": "Store hunter-targeting-fix, own implementation: hunters shoot near deer (vanilla ignores deer closer than 20 tiles once a farther one exists) and walk towards deer with blocked line of sight in the same path area.", "standard": false, "eingriffe": [
+      { "rva": "0x18AF7C", "orig": "45 8D 67 14", "neu": "45 8D 67 03" }
+    ], "hooks": [
+      { "rva": "0x18B0A7", "orig": "FF C8 3D AF 01 00 00 77 1F", "code": "FF C8 3D AF 01 00 00 0F 86 @18B0B0 48 63 83 34 FE FF FF 48 8D 0D @50EC690 0F BF 04 41 49 63 95 2C 07 00 00 0F BF 14 51 39 D0 0F 85 @18B0CF 8B 05 @34A9F5C 83 C0 20 E9 @18B0B6" }
+    ] },
+    { "name": "o_gatehouse_capture_fix", "beschreibung": "Store gatehouse-capture-fix: capture counts only living, not dying units; the lord gets weight 10 instead of 0 and can capture alone.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0xB7549", "orig": "66 46 39 B4 2F FC 8C 7E 06 74 63", "code": "66 46 39 B4 2F FC 8C 7E 06 0F 84 @B75B7 66 42 83 BC 2F E4 8A 7E 06 02 0F 85 @B75B7 66 42 83 BC 2F F8 8C 7E 06 00 0F 85 @B75B7 E9 @B7554" },
+      { "rva": "0xB7575", "orig": "E8 C6 AF 05 00", "code": "E8 @112540 85 C0 75 11 66 42 83 BC 2F E6 8A 7E 06 37 75 05 B8 0A 00 00 00 E9 @B757A" }
+    ] },
+    { "name": "ai_engineer_count", "beschreibung": "aic-tactics fix, own implementation: engineers are counted in their role (vanilla counts them only in role 10, so the recruitment quota for engineer defenders/raiders is never met). Not counted inside towers, tents, oil or engines.", "standard": false, "eingriffe": [], "hooks": [
+      { "rva": "0x1837A9", "orig": "66 83 F8 1E 0F 84 92 01 00 00", "code": "66 83 F8 1E 0F 85 @1837B3 66 41 83 BB 30 09 00 00 00 0F 84 @183945 52 41 0F B7 93 18 09 00 00 83 FA 05 74 25 83 FA 08 74 20 83 FA 09 74 1B 83 FA 0A 74 16 83 FA 0B 74 11 83 FA 6D 74 0C 5A FF 05 %ENGZ E9 @1837B3 5A E9 @183945" }
+    ] },
+    { "name": "ai_tunnel_meeting", "beschreibung": "UCP3 Improved Tunnelers (tunnels meet / spread / continue through the breach), own implementation: one meeting point per target player (within [Tunnels] MeetingDistance); if it falls, the next one towards the campfire (NextTowardsCampfire, NextRadius); with Spread each tunnel digs to its own tile (SpreadRadius); the last search attempt accepts any hit. AI and player.", "standard": false, "eingriffe": [
+    ], "hooks": [
+      { "rva": "0xF17C4", "orig": "44 89 6B 2C 44 89 5B 30 44 89 63 34", "code": "50 51 52 41 50 41 51 41 52 41 53 48 8B 05 %TUNFN 48 85 C0 74 17 44 89 E1 44 89 EA 45 89 D8 48 83 EC 28 FF D0 48 83 C4 28 85 C0 74 1C 41 5B 41 5A 41 59 41 58 5A 59 58 44 89 6B 2C 44 89 5B 30 44 89 63 34 E9 @F17D0 41 5B 41 5A 41 59 41 58 5A 59 58 4F 8D 04 24 48 8D 15 @0 E9 @F1626" }
+    ] },
+    { "name": "w_church_priests", "beschreibung": "UCP3 workers: new churches employ 2 priests instead of 1.", "standard": false, "eingriffe": [
+      { "rva": "0x2E5E74", "orig": "01 00 00 00", "neu": "02 00 00 00" }
+    ] },
+    { "name": "w_cathedral_priests", "beschreibung": "UCP3 workers: new cathedrals employ 2 priests.", "standard": false, "eingriffe": [
+      { "rva": "0x2E5E78", "orig": "01 00 00 00", "neu": "02 00 00 00" }
+    ] },
+    { "name": "c_no_child", "beschreibung": "UCP3 citizens (gynt): no children.", "standard": false, "eingriffe": [
+      { "rva": "0xD329A", "orig": "E8 51 CC 0A 00", "neu": "31 C0 90 90 90" }
+    ] },
+    { "name": "c_no_mother", "beschreibung": "No mothers.", "standard": false, "eingriffe": [
+      { "rva": "0xD312E", "orig": "E8 BD CD 0A 00", "neu": "31 C0 90 90 90" }
+    ] },
+    { "name": "c_no_drunk", "beschreibung": "No drunkards.", "standard": false, "eingriffe": [
+      { "rva": "0xCD11B", "orig": "E8 D0 2D 0B 00", "neu": "31 C0 90 90 90" }
+    ] },
+    { "name": "c_no_chicken", "beschreibung": "No chickens (existing ones disappear gradually).", "standard": false, "eingriffe": [
+    ] },
+    { "name": "c_no_jester", "beschreibung": "No jester.", "standard": false, "eingriffe": [
+      { "rva": "0xC29FF", "orig": "E8 EC D4 0B 00", "neu": "31 C0 90 90 90" }
+    ] }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "GUID": "xcara.ucpde",
+  "Author": "xCara",
+  "Name": "UcpDE",
+  "Description": "Functions of the Unofficial Crusader Patch (UCP 2.15 / UCP3) for SHC DE 2.8, each switchable in xcara.ucpde.cfg. / Funktionen des Unofficial Crusader Patch (UCP 2.15 / UCP3) fuer SHC DE 2.8, einzeln in xcara.ucpde.cfg schaltbar.",
+  "Version": "0.23.2",
+  "SupportedGameVersions": [ "2.8.0.2" ],
+  "Manifest": 1,
+  "MinimumScriptExtenderVersion": "2.14.0",
+  "Dependencies": [ { "GUID": "APIShared_Serp", "MinimumVersion": "0.84.1" } ]
+}

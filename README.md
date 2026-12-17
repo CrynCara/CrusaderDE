@@ -16,5 +16,6 @@ Mods for Stronghold Crusader: Definitive Edition. / Mods für Stronghold Crusade
 | [xCara_Core](xCara_Core) | Shared base of the xCara economy mods: building variants, bazaar, own stockpile goods / Gemeinsame Basis der xCara-Wirtschaftsmods: Gebäudevarianten, Basar, eigene Lagerwaren |
 | [xCara_HoneyAndCandles](xCara_HoneyAndCandles) | Beehive, honey, wax, candle maker and church candles / Bienenstock, Honig, Wachs, Kerzenzieher und Kirchenkerzen |
 | [xCara_SheepAndCloth](xCara_SheepAndCloth) | Sheepfold, herds, weaver and woollen goods / Schäferei, Herden, Weber und Wollwaren |
+| [UcpDE](UcpDE) (beta, GPL-3.0) | Functions of the Unofficial Crusader Patch (UCP 2.15 / UCP3), each one can be switched on or off / Funktionen des Unofficial Crusader Patch (UCP 2.15 / UCP3), jede einzeln schaltbar |
 
 Archived / Archiviert: [True Game Speed](archive/xCara_TrueGameSpeedDE) and [Responsive Input](archive/xCara_ResponsiveInputDE), both replaced by Speed & Input.
