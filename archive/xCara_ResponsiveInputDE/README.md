@@ -1,5 +1,7 @@
 # Responsive Input
 
+> **Archived (2026-12-17):** replaced by [Speed & Input](../../xCara_SpeedAndInputDE) (its input part, same code). Do not install both. / **Archiviert:** ersetzt durch Speed & Input.
+
 *Deutsch weiter unten.*
 
 Mod for **Stronghold Crusader: Definitive Edition**: selecting, ordering and building respond faster to the mouse.

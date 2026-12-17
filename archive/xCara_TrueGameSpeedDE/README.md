@@ -1,5 +1,7 @@
 # True Game Speed
 
+> **Archived (2026-12-17):** replaced by [Speed & Input](../../xCara_SpeedAndInputDE) (its speed part, same code, plus a lighter minimap). Do not install both. / **Archiviert:** ersetzt durch Speed & Input.
+
 *Deutsch weiter unten.*
 
 Mod for **Stronghold Crusader: Definitive Edition**: a game speed above 90 really arrives. Made for watching AI games and for testing,
