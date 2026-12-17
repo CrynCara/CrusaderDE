@@ -9,5 +9,5 @@
   ],
   "Manifest": 1,
   "MinimumScriptExtenderVersion": "2.14.0",
-  "Dependencies": []
+  "Dependencies": [{"GUID":"APIShared_Serp","MinimumVersion":"0.96.0"}]
 }

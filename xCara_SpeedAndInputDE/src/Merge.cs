@@ -53,7 +53,7 @@ namespace xCara.SpeedAndInputDE
         internal static void Install(Harmony h)
         {
             _maxRecords = 14700000 / Rec - 4096;
-            h.Patch(AccessTools.Method(typeof(MemoryBuffers), nameof(MemoryBuffers.returnBuffer)), prefix: new HarmonyMethod(typeof(Merge), nameof(ReturnPrefix)));
+            h.Patch(AccessTools.Method(typeof(MemoryBuffers), nameof(MemoryBuffers.returnBuffer)), prefix: new HarmonyMethod(typeof(Merge), nameof(ReturnPrefix)) { priority = Priority.Last });
             h.Patch(AccessTools.Method(typeof(MemoryBuffers), nameof(MemoryBuffers.getNextBufferToRender)),
                 prefix: new HarmonyMethod(typeof(Merge), nameof(NextPrefix)) { priority = Priority.First },
                 finalizer: new HarmonyMethod(typeof(Merge), nameof(NextFinalizer)) { priority = Priority.Last });
@@ -87,7 +87,8 @@ namespace xCara.SpeedAndInputDE
             {
                 var c = _open;
                 if (c != null && !special && !_openSealed && _openSteps < MaxSteps && c.gotData && !c.locked && !c.processed
-                    && c.numTiles >= 0 && c.numTiles + n <= _maxRecords && c.memory != null)
+                    && c.numTiles >= 0 && c.numTiles + n <= _maxRecords && c.memory != null
+                    && APIShared.Presentation.RadarPresentation.TryMergeRadar(c, buf))
                 {
                     // older per-step records lose their effect, the new step brings its own
                     short[] cm = c.memory;
@@ -98,7 +99,6 @@ namespace xCara.SpeedAndInputDE
                     for (int i = 0; i < Scratch.Count; i++) PerStep.Add(baseIdx + Scratch[i]);
                     c.numTiles = baseIdx + n;
                     c.gameState = buf.gameState;
-                    c.radarMap = buf.radarMap;
                     _openSteps++;
                     // hand B back as free (never shown on its own)
                     buf.numTiles = 0;

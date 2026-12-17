@@ -28,6 +28,7 @@ namespace xCara.SpeedAndInputDE
 {
     internal static unsafe class State
     {
+        internal static bool Ready => _ready;
         internal static bool Lean;       // switch (may change while the game runs)
         internal static bool Hooked;     // the transpiler found all three places
         internal static bool Changed;    // simulation thread: watched field differs from the step before, or a one-step flag is set

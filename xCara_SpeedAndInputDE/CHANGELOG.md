@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- Requires APIShared 0.96.0 and its matching patcher. Use the six original buffers.
+  APIShared owns the singleplayer clock, save gate, buffer recovery and minimap.
+  The normal-speed tick interval and high-speed display cap remain configurable.
+  The default 60 FPS limit respects active minimap throttling from other mods.
+  Other values request a specific cadence through the shared scheduler.
+  Singleplayer minimap presses on a stale layout during rotation or resizing
+  are ignored until the matching picture reaches the screen.
+- EarlyTick uses accepted mouse input. SameFrameMs limits the wait for a late
+  buffer pass. No second Director.Update or synthetic Windows input is issued.
+  Keys, ClickAtFrameStart, ClickFromWindows, WaitAtFrameStart and the separate
+  FreezeGuard switch no longer control this path.
+- ExtraBuffers, LazyBuffers, WaitMs, FrameBudgetMs, FreeBufferGate, SimSelfCredit,
+  MinUnityFps, MinTimerMs, SimThreadPriority and the old diagnostics profiles do
+  not control shared scheduling. GapEveryMs defaults to 15 ms.
+
 ## 0.5.0 (2026-12)
 
 - **New: one mod instead of two.** Speed & Input combines True Game Speed and Responsive Input; remove those two before installing.
