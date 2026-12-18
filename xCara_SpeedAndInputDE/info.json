@@ -3,11 +3,11 @@
   "Author": "xCara",
   "Name": "Speed & Input",
   "Description": "A game speed above 90 really arrives (up to about 1200 simulation steps per second instead of about 170), large maps run lighter at every speed, and clicks take effect faster. Replaces True Game Speed and Responsive Input. / Ein Spieltempo über 90 kommt wirklich an (bis etwa 1200 Simulationsschritte je Sekunde statt etwa 170), große Karten laufen bei jedem Tempo leichter, und Klicks wirken schneller. Ersetzt True Game Speed und Responsive Input.",
-  "Version": "0.5.0",
+  "Version": "0.6.0",
   "SupportedGameVersions": [
     "2.8.0.2"
   ],
   "Manifest": 1,
   "MinimumScriptExtenderVersion": "2.14.0",
-  "Dependencies": [{"GUID":"APIShared_Serp","MinimumVersion":"0.96.0"}]
+  "Dependencies": [{"GUID":"APIShared_Serp","MinimumVersion":"0.98.0"}]
 }

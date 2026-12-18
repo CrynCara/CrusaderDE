@@ -7,14 +7,14 @@ using HarmonyLib;
 namespace xCara.SpeedAndInputDE
 {
     [BepInDependency("000shcdese", "2.14.0")]
-    [BepInDependency("APIShared_Serp", "0.96.0")]
+    [BepInDependency("APIShared_Serp", "0.98.0")]
     [BepInPlugin(Guid, "Speed & Input", Version)]
     [BepInIncompatibility("xcara.truegamespeedde")]
     [BepInIncompatibility("xcara.responsiveinputde")]
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Guid = "xcara.speedandinputde";
-        public const string Version = "0.5.0";
+        public const string Version = "0.6.0";
         internal static ManualLogSource Log;
 
         private void Awake()

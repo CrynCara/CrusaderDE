@@ -34,13 +34,13 @@ namespace xCara.SpeedAndInputDE
             _timerRes = Config.Bind(a, "TimerResolution1ms", true, "At speed > 90 request a Windows timer resolution of 1 ms (timeBeginPeriod).").Value;
             _noThrottle = Config.Bind(a, "NoPowerThrottling", true, "At speed > 90 switch off power throttling (EcoQoS, timer resolution in the background) for this process.").Value;
             bool uiOnce = Config.Bind(a, "UiOncePerFrame", true, "At speed > 90 run the HUD update (NoesisGUIUpdateChecksInGame) once per frame instead of once per buffer.").Value;
-            var _credit = Config.Bind(a, "ClockCredit", true, "Credit steps by the clock instead of one step per timer tick.").Value;
-            var _drainAll = Config.Bind(a, "DrainAllBuffers", true, "The main thread processes all finished buffers per frame instead of at most 3.").Value;
+            var _credit = Config.Bind(a, "ClockCredit", true, "Use elapsed time instead of counting timer callbacks at singleplayer speeds above 20.").Value;
+            var _drainAll = Config.Bind(a, "DrainAllBuffers", true, "At singleplayer speeds above 20, allow more than three finished pictures per frame.").Value;
             var _noDrop = Config.Bind(a, "NoDrop", true, "No buffer free -> wait instead of dropping the step.").Value;
             var _perFrame = Config.Bind(a, "MaxBuffersPerFrame", 0, new ConfigDescription("Process at most this many buffers per frame (0 = the whole pool).", new AcceptableValueRange<int>(0, 64))).Value;
             var _backlogMs = Config.Bind(a, "BacklogMs", 100, new ConfigDescription("Largest backlog in ms of game time (at the current speed); the excess expires.", new AcceptableValueRange<int>(10, 2000))).Value;
-            var _gapEveryMs = Config.Bind(a, "GapEveryMs", 15, new ConfigDescription("At speed > 90: if the simulation runs this many ms without idling, pause 1 ms outside the engine lock (0 = off).", new AcceptableValueRange<int>(0, 1000))).Value;
-            bool minimap = Config.Bind(a, "MinimapDecouple", true, "Do not redraw the minimap on every step (native patch in CrusaderDE.dll, checks the original bytes, otherwise off).").Value;
+            var _gapEveryMs = Config.Bind(a, "GapEveryMs", 35, new ConfigDescription("At speed > 90: if the simulation runs this many ms without idling, pause 1 ms outside the engine lock (0 = off).", new AcceptableValueRange<int>(0, 1000))).Value;
+            bool minimap = Config.Bind(a, "MinimapDecouple", true, "Ask APIShared to limit accelerated minimap draws and wait for pending uploads when compatible with the other requests.").Value;
             int minimapMs = Config.Bind(a, "MinimapEveryMs", 50, new ConfigDescription("Used only with MinimapMaxFps = 0: draw the minimap at most every this many real ms above speed 90 (0 = every step).", new AcceptableValueRange<int>(0, 1000))).Value;
             _cfgMaxFps = Config.Bind(a, "MinimapMaxFps", 60, new ConfigDescription("Above speed 90 draw the minimap at most this many times per second, and never more often than the screen's refresh rate (0 = use MinimapEveryMs). The default 60 yields to active refresh requests from other mods. At speed 1200 a unit at full speed moves one minimap pixel every 14 ms.", new AcceptableValueRange<int>(0, 240))).Value;
             var _cfgLowTicks = Config.Bind(a, "MinimapEveryTicksUpTo90", 16, new ConfigDescription("With MinimapDecoupleUpTo90: draw the minimap every this many steps at speed 90 and below (16 = one pixel of a knight at full speed; 1 = every step). A camera move draws at once.", new AcceptableValueRange<int>(1, 200))).Value;
@@ -58,6 +58,7 @@ namespace xCara.SpeedAndInputDE
                 return;
             }
             clock.SetContinuousYield(true);
+            clock.SetNormalSpeedPacing(true);
             clock.Configure(_enabled, _backlogMs, _drainAll, _perFrame, _credit, _noDrop, _gapEveryMs);
             if (!_enabled) return;
             Log.LogInfo(P + "APIShared scheduling registered.");
@@ -108,7 +109,11 @@ namespace xCara.SpeedAndInputDE
                     }
                     if (_cfgMinimapLow) radar.SetNormalTickInterval(_cfgLowTicks);
                     Log.LogInfo(P + "Shared radar registered.");
-                    if (minimap) refreshEnabled = true;
+                    if (minimap)
+                    {
+                        radar.SetUploadPacing(true);
+                        refreshEnabled = true;
+                    }
                     // Sample the layout actually uploaded, not the next picture queued by the worker.
                     h.Patch(AccessTools.Method(typeof(FatControler), "RadarScrollMap"),
                         prefix: M(nameof(CheckRadarPress)));

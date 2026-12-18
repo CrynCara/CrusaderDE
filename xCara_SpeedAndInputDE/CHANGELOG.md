@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
-- Requires APIShared 0.96.0 and its matching patcher. Use the six original buffers.
+- Wait for a pending minimap upload when compatible with other refresh requests.
+  At low frame rates, normal singleplayer can drain more than three pictures per
+  frame and wait for free buffers. Early clicks borrow one due tick. A slow
+  Unity frame no longer requests an extra pause on every simulation step.
+- Requires APIShared 0.98.0 and its matching patcher. Use the six original buffers.
   APIShared owns the singleplayer clock, save gate, buffer recovery and minimap.
   The normal-speed tick interval and high-speed display cap remain configurable.
   The default 60 FPS limit respects active minimap throttling from other mods.
@@ -15,7 +19,8 @@
   FreezeGuard switch no longer control this path.
 - ExtraBuffers, LazyBuffers, WaitMs, FrameBudgetMs, FreeBufferGate, SimSelfCredit,
   MinUnityFps, MinTimerMs, SimThreadPriority and the old diagnostics profiles do
-  not control shared scheduling. GapEveryMs defaults to 15 ms.
+  not control shared scheduling. GapEveryMs defaults to 35 ms on fresh installs.
+  Existing values are preserved. Set it to 35 to use the new interval on upgrade.
 
 ## 0.5.0 (2026-12)
 
