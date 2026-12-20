@@ -3,7 +3,8 @@
   python convert.py [--crusader FOLDER] [--stronghold FOLDER] [--output FOLDER] [--only buildings units ground trees]
                     [--bc7 ask|yes|no] [--texconv FILE] [--cactus FOLDER] [--legacy-positions]
 
-Game folders are found through the Steam libraries if not given. The game files are only read. The packages are written
+Game folders are found through Steam. With no arguments, an interactive run asks for any missing game folders.
+The game files are only read. The packages are written
 into the output folder (the mod's LordVariantPackages folder), the ground steps and trees into the folders Ground and
 Trees next to it. The results contain Firefly artwork: for private use only, do not redistribute them.
 """
@@ -87,6 +88,14 @@ def steam_folders():
     return result
 
 
+def available_game(folder):
+    try:
+        return data_folder(folder) is not None
+    except OSError:
+        # A library may be locked or go offline while we are searching.
+        return False
+
+
 def find_game(app):
     for library in steam_folders():
         manifest = os.path.join(library, "steamapps", f"appmanifest_{app}.acf")
@@ -95,7 +104,8 @@ def find_game(app):
                 m = re.search(r'"installdir"\s+"([^"]+)"', f.read())
             if m:
                 folder = os.path.join(library, "steamapps", "common", m[1])
-                if os.path.isdir(folder):
+                # A moved install may leave a manifest and an empty folder in the old library.
+                if available_game(folder):
                     return folder
     return None
 
@@ -108,6 +118,28 @@ def data_folder(game):
         if name.endswith("_Data") and os.path.isfile(os.path.join(game, name, "resources.assets")):
             return os.path.join(game, name)
     return None
+
+
+def game_folder(app, supplied, title, option):
+    folder = supplied or find_game(app)
+    if folder and available_game(folder):
+        return folder
+    # Only a no-argument launch at a terminal may wait for someone to paste a path.
+    if len(sys.argv) != 1 or sys.stdin is None or not sys.stdin.isatty():
+        sys.exit(f'{title} not found. Use {option} "<game folder>".')
+    print(f"{title} not found / nicht gefunden.")
+    while True:
+        try:
+            folder = input("Paste game folder (Enter cancels) / Spielordner einfügen (Enter bricht ab): ").strip()
+        except (EOFError, KeyboardInterrupt):
+            folder = ""
+        if len(folder) >= 2 and folder[0] == folder[-1] == '"':
+            folder = folder[1:-1]
+        if not folder:
+            sys.exit("Cancelled / Abgebrochen.")
+        if available_game(folder):
+            return folder
+        print("Game data missing. Try again. / Spieldaten fehlen. Bitte erneut versuchen.")
 
 
 def find_output(crusader):
@@ -421,13 +453,9 @@ def main():
                         help="place some animation and unit images like early private builds did (up to 32 px off)")
     args = parser.parse_args()
 
-    crusader = args.crusader or find_game(CRUSADER_APP)
-    if not crusader or not data_folder(crusader):
-        sys.exit("Stronghold Crusader: Definitive Edition not found. Use --crusader \"<game folder>\".")
-    stronghold = args.stronghold or find_game(STRONGHOLD_APP)
+    crusader = game_folder(CRUSADER_APP, args.crusader, "Stronghold Crusader: Definitive Edition", "--crusader")
+    stronghold = game_folder(STRONGHOLD_APP, args.stronghold, "Stronghold: Definitive Edition", "--stronghold")
     parts = args.only or list(PARTS)
-    if not stronghold or not data_folder(stronghold):
-        sys.exit("Stronghold: Definitive Edition not found. Use --stronghold \"<game folder>\".")
     output = args.output or find_output(crusader)
     if not output:
         sys.exit(f"Mod folder with {MOD_DLL} not found. Install the mod first or use --output \"<...>\\LordVariantPackages\".")
