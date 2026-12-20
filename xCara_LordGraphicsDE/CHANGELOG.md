@@ -8,6 +8,11 @@ Umwandler erneut ausführen, Boden und Bäume genügen: `convert.bat --only grou
 - No more thin dark lines along the tile edges of the mixed ground: the converter now continues the colour of the tiles into
   their transparent edge pixels, which were black. / Keine feinen dunklen Linien mehr an den Kachelkanten des Mischbodens: Der
   Umwandler setzt die Farbe der Kacheln jetzt in die durchsichtigen Randpixel fort, die bisher schwarz waren.
+- The converter finds a game in a second Steam library even if an older library still lists it. If it finds no game, a
+  double-clicked `convert.bat` asks for the game folder (Enter cancels) instead of only showing an error (#3, #9, by Ensrick). /
+  Der Umwandler findet ein Spiel auch in einer zweiten Steam-Bibliothek, wenn eine ältere es noch aufführt. Findet er kein
+  Spiel, fragt ein per Doppelklick gestartetes `convert.bat` nach dem Spielordner (Enter bricht ab), statt nur einen Fehler
+  zu zeigen (#3, #9, von Ensrick).
 
 ## 0.3.0 (2026-12)
 

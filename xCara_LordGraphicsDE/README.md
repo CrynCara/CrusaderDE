@@ -35,7 +35,8 @@ effect. The only pictures in the download are 17 replacement plants for the cact
    them with pip.
 3. Start the game.
 
-The converter finds both games through your Steam libraries. Otherwise, or from a command line:
+The converter finds both games through your Steam libraries. If it finds one of them nowhere, a double-clicked `convert.bat`
+asks for the game folder (paste it, quotes are fine; Enter cancels). Otherwise, or from a command line:
 
 ```
 convert.bat --crusader "<Crusader folder>" --stronghold "<Stronghold folder>" --output "<mod folder>\LordVariantPackages"
@@ -274,7 +275,8 @@ texconv von Microsoft DirectXTex (MIT-Lizenz, feste Version `may2026`, SHA-256 g
 
 **Installation:** Ordner `xCara_LordGraphicsDE` nach `BepInEx\plugins\` kopieren, Spiel schließen,
 `Converter\convert.bat` doppelklicken (fehlende Python-Pakete installiert es erst nach Rückfrage), Spiel starten. Beide
-Spiele werden über die Steam-Bibliotheken gefunden, sonst `--crusader`, `--stronghold`, `--output` angeben. Der
+Spiele werden über die Steam-Bibliotheken gefunden; findet er eines nicht, fragt ein per Doppelklick gestartetes `convert.bat`
+nach dem Spielordner (einfügen, Anführungszeichen gehen; Enter bricht ab). Sonst `--crusader`, `--stronghold`, `--output` angeben. Der
 Umwandler liest die Spieldateien nur und schreibt ausschließlich in den Zielordner. Nach einem Spiel-Update erneut
 ausführen. Einen Teil entfernen: seinen Ordner löschen (`LordVariantPackages\Stronghold_Buildings`,
 `LordVariantPackages\Stronghold_Units`, `Ground`, `Trees`). Das alte Bodenpaket `Stronghold_Ground` aus 0.1.x löscht der
