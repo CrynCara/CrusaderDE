@@ -1,5 +1,9 @@
 # Honey & Candles
 
+> **Requires APIShared 0.87.0 or newer. The current public APIShared release is 0.84.1, so this mod does not load yet. It will work as soon as APIShared 0.87 is published.**
+>
+> **Benötigt APIShared 0.87.0 oder neuer. Die aktuelle öffentliche APIShared-Version ist 0.84.1, deshalb lädt diese Mod noch nicht. Sie funktioniert, sobald APIShared 0.87 veröffentlicht ist.**
+
 *Deutsch weiter unten.*
 
 Economy mod for **Stronghold Crusader: Definitive Edition**: beehives, honey, wax, the candle maker and candles for the church.
