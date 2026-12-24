@@ -1,9 +1,5 @@
 # Sheep & Cloth
 
-> **Requires APIShared 0.87.0 or newer. The current public APIShared release is 0.84.1, so this mod does not load yet. It will work as soon as APIShared 0.87 is published.**
->
-> **Benötigt APIShared 0.87.0 oder neuer. Die aktuelle öffentliche APIShared-Version ist 0.84.1, deshalb lädt diese Mod noch nicht. Sie funktioniert, sobald APIShared 0.87 veröffentlicht ist.**
-
 *Deutsch weiter unten.*
 
 Economy mod for **Stronghold Crusader: Definitive Edition**: sheepfold with a herd, weaver and woollen goods.
@@ -26,7 +22,7 @@ Needs **xCara Core**. Works alone or together with **Honey & Candles**. Single p
 
 ## Requirements and installation
 
-Game 2.8.0.2 (build 24816905), Script Extender 2.14+, APIShared 0.87.0+ with stockpile goods and wildlife herds, **xCara Core 1.0.0**.
+Game 2.8.0.2 (build 24816905), Script Extender 2.14+, APIShared 0.102.6+ with stockpile goods and wildlife herds, **xCara Core 1.0.0**.
 Copy `xCara_Core` and `xCara_SheepAndCloth` into `BepInEx\plugins`. Settings: `BepInEx\config\xcara.sheepandcloth.cfg`.
 
 ## Main settings
@@ -66,7 +62,7 @@ und `188` (Weber). KI-Spieler mit Markt verkaufen überschüssige Wollwaren.
 
 ## Voraussetzungen und Installation
 
-Spiel 2.8.0.2 (Build 24816905), Script Extender 2.14+, APIShared 0.87.0+ mit Lagerwaren und Herden, **xCara Core 1.0.0**.
+Spiel 2.8.0.2 (Build 24816905), Script Extender 2.14+, APIShared 0.102.6+ mit Lagerwaren und Herden, **xCara Core 1.0.0**.
 `xCara_Core` und `xCara_SheepAndCloth` nach `BepInEx\plugins` kopieren. Einstellungen: `BepInEx\config\xcara.sheepandcloth.cfg`
 (Tabelle oben; jede Einstellung hat eine Beschreibung in der Datei).
 

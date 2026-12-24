@@ -1,9 +1,5 @@
 # xCara Core
 
-> **Requires APIShared 0.87.0 or newer. The current public APIShared release is 0.84.1, so this mod does not load yet. It will work as soon as APIShared 0.87 is published.**
->
-> **Benötigt APIShared 0.87.0 oder neuer. Die aktuelle öffentliche APIShared-Version ist 0.84.1, deshalb lädt diese Mod noch nicht. Sie funktioniert, sobald APIShared 0.87 veröffentlicht ist.**
-
 *Deutsch weiter unten.*
 
 Shared base of the xCara economy mods for **Stronghold Crusader: Definitive Edition**. On its own it changes nothing in the game.
@@ -30,7 +26,7 @@ Single player and editor only. Multiplayer is not supported.
 
 - Game version 2.8.0.2 (build 24816905). Native parts check the hash of `CrusaderDE.dll` and stay off for any other build.
 - Script Extender 2.14 or newer (BepInEx 5)
-- APIShared 0.87.0 or newer **with stockpile goods** (`NativeStockpileGood`)
+- APIShared 0.102.6 or newer **with stockpile goods** (`NativeStockpileGood`)
 
 ## Installation
 
@@ -95,7 +91,7 @@ Nur Einzelspieler und Editor. Mehrspieler wird nicht unterstützt.
 
 - Spielversion 2.8.0.2 (Build 24816905). Die nativen Teile prüfen den Hash von `CrusaderDE.dll` und bleiben bei jedem anderen Build aus.
 - Script Extender 2.14 oder neuer (BepInEx 5)
-- APIShared 0.87.0 oder neuer **mit Lagerwaren** (`NativeStockpileGood`)
+- APIShared 0.102.6 oder neuer **mit Lagerwaren** (`NativeStockpileGood`)
 
 ## Installation
 
