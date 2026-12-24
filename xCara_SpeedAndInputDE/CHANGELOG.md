@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.6.0
+
+- Wait for a pending minimap upload when compatible with other refresh requests.
+  At low frame rates, normal singleplayer can drain more than three pictures per
+  frame and wait for free buffers. Early clicks borrow one due tick. A slow
+  Unity frame no longer requests an extra pause on every simulation step.
+- Requires APIShared 0.102.6 or newer (the first public release with this API and the singleplayer input fix) and its matching patcher. Use the six original buffers.
+  APIShared owns the singleplayer clock, save gate, buffer recovery and minimap.
+  The normal-speed tick interval and high-speed display cap remain configurable.
+  The default 60 FPS limit respects active minimap throttling from other mods.
+  Other values request a specific cadence through the shared scheduler.
+  Singleplayer minimap presses on a stale layout during rotation or resizing
+  are ignored until the matching picture reaches the screen.
+- EarlyTick uses accepted mouse input. SameFrameMs limits the wait for a late
+  buffer pass. No second Director.Update or synthetic Windows input is issued.
+  Keys, ClickAtFrameStart, ClickFromWindows, WaitAtFrameStart and the separate
+  FreezeGuard switch no longer control this path.
+- ExtraBuffers, LazyBuffers, WaitMs, FrameBudgetMs, FreeBufferGate, SimSelfCredit,
+  MinUnityFps, MinTimerMs, SimThreadPriority and the old diagnostics profiles do
+  not control shared scheduling. GapEveryMs defaults to 35 ms on fresh installs.
+  Existing values are preserved. Set it to 35 to use the new interval on upgrade.
+
 ## 0.5.0 (2026-12)
 
 - **New: one mod instead of two.** Speed & Input combines True Game Speed and Responsive Input; remove those two before installing.
