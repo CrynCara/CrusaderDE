@@ -19,7 +19,7 @@ effect. The only pictures in the download are 17 replacement plants for the cact
 
 ## Requirements
 
-- Stronghold Crusader: Definitive Edition 2.8.0.2 (build 24816905), BepInEx 5, Script Extender 2.14+, APIShared 0.87.0+
+- Stronghold Crusader: Definitive Edition 2.8.0.2 (build 24816905), BepInEx 5, Script Extender 2.14+, APIShared 0.102.6+
 - Your own **Stronghold: Definitive Edition**, installed
 - For the converter: Windows, **Python 3.11 or newer**, the packages in `Converter\requirements.txt`
   (UnityPy 1.25.4, Pillow, numpy)
@@ -161,7 +161,15 @@ pixels too; black ones show as dark lines along the tile edges.
 
 ## What was verified
 
-0.3.1 (2026-12-16, one PC), only the converter changed:
+0.3.1 in game (2026-12-24, game 2.8.0.2, public APIShared 0.102.6, one PC):
+
+- The plugin compiles against APIShared 0.102.6 without warnings.
+- Full converter run from the release zip with `--bc7 yes` (539 s, 246 BC7 atlases, no warnings).
+- Skirmish on Hill Valley, human player as Crusader with Richard, Saladin and Sheriff: Stronghold buildings, units, palisade and green
+  land for the European lords, Saladin stays Crusader; ground and trees from BC7 (68 DDS, 0 PNG); minimap recoloured.
+- Saved, loaded the save in the same session: the same picture, no errors in the log.
+
+0.3.1 converter (2026-12-16, one PC):
 
 - Real run with `--only ground trees --bc7 yes` (226 s, 68 atlases, no warnings), compared image by image with the corrected land of
   the author's private version: 36365 images (with foliage masks), 0 differences, transparent edge pixels included.
@@ -268,7 +276,7 @@ Araber und Beduinen (männlich, weiblich) behalten die Crusader-Optik.
 **Stronghold: Definitive Edition** und **Stronghold Crusader: Definitive Edition**. Ohne Stronghold DE hat der Mod keine
 Wirkung. Einzige Bilder im Download: 17 Ersatzpflanzen für die Kakteen, für diesen Mod gemalt.
 
-**Voraussetzungen:** Crusader DE 2.8.0.2 (Build 24816905), BepInEx 5, Script Extender ab 2.14, APIShared ab 0.87.0; dein installiertes Stronghold: Definitive Edition; für den Umwandler Windows, **Python 3.11 oder
+**Voraussetzungen:** Crusader DE 2.8.0.2 (Build 24816905), BepInEx 5, Script Extender ab 2.14, APIShared ab 0.102.6; dein installiertes Stronghold: Definitive Edition; für den Umwandler Windows, **Python 3.11 oder
 neuer** und die Pakete aus `Converter\requirements.txt`; etwa **1 GB (mit BC7 2 GB)** freier Platz, Laufzeit etwa **6 Minuten (mit BC7 9)**,
 bis 1,5 GB Arbeitsspeicher (auf einem PC gemessen). Für BC7-Texturen lädt der Umwandler beim ersten Mal nach Rückfrage
 texconv von Microsoft DirectXTex (MIT-Lizenz, feste Version `may2026`, SHA-256 geprüft) nach `Converter\tools`.
@@ -301,6 +309,12 @@ Paket, das einzelne Lords über `customLords` oder `aiLords` wählt (z. B. Abt u
 zeichnet APIShared vor den Stronghold-Paketen. Hat es einen Ordner `tile_walls` oder `tile_castle`, behalten diese Lords
 ihre Mauern: keine Palisade, keine Stronghold-Eckabdeckungen, keine Anhebung auf dem Bergfried. Der Mod liefert kein
 solches Paket mit, nur die Funktion.
+
+**Geprüft 0.3.1 im Spiel (24.12.2026, öffentliches APIShared 0.102.6):** baut ohne Warnungen gegen 0.102.6; vollständiger
+Umwandlerlauf aus der Release-ZIP mit BC7 (539 s, 246 Atlanten, ohne Warnungen); Gefecht auf Hill Valley mit menschlichem
+Kreuzritter, Richard, Saladin und Sheriff: Stronghold-Optik, Palisade und grünes Land bei den Europäern, Saladin bleibt Crusader;
+Boden und Bäume als BC7 (68 DDS, 0 PNG); Minikarte umgefärbt. Gespeichert und in derselben Sitzung geladen: gleiches Bild, keine
+Fehler im Log.
 
 **Geprüft 0.3.1 (16.12.2026):** Nur der Umwandler ist geändert. Echter Lauf mit `--only ground trees --bc7 yes` (226 s, ohne
 Warnungen), Bild für Bild gleich dem korrigierten Boden der privaten Fassung (36365 Bilder samt Laubmasken, 0 Abweichungen). Mit

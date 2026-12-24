@@ -2,6 +2,8 @@
 
 ## 0.3.1 (2026-12)
 
+Needs APIShared 0.102.6 or newer. / Braucht APIShared 0.102.6 oder neuer.
+
 Run the converter again after updating, ground and trees are enough: `convert.bat --only ground trees`. / Nach dem Update den
 Umwandler erneut ausführen, Boden und Bäume genügen: `convert.bat --only ground trees`.
 
